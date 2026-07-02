@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maternity Wallet Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --ink: #1a1d23;
+    --ink-soft: #5a6072;
+    --line: #e6e2d8;
+    --accent: #c1432a;
+    --gold: #b8923a;
+    --teal: #2a6f6a;
+    --plum: #6b3f5c;
+    --good: #2f7a4f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 28px 28px 60px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+
+  /* HEADER */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .brand h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .brand .sub {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    border-radius: 2px;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  select, input[type="date"] {
+    font-family: inherit;
+    border: 1px solid var(--line);
+    background: white;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--ink);
+    border-radius: 3px;
+    min-width: 150px;
+    cursor: pointer;
+  }
+  select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    font-family: inherit;
+    background: none;
+    border: none;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    letter-spacing: 0.02em;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+  .tab .count {
+    display: inline-block;
+    background: var(--line);
+    color: var(--ink-soft);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+  .tab.active .count { background: var(--accent); color: white; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE 1: Number-only cards */
+  .day-banner {
+    background: var(--ink);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .day-banner .day-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+  }
+  .day-banner .day-value {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .day-banner .hosp-tag {
+    background: rgba(255,255,255,0.12);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .day-banner .nav-day {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.15s;
+  }
+  .day-banner .nav-day:hover { background: rgba(255,255,255,0.2); }
+
+  .kpi-big {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 22px 22px 20px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--accent);
+  }
+  .kpi-card.k-onboard::before { background: var(--teal); }
+  .kpi-card.k-txn::before { background: var(--gold); }
+  .kpi-card.k-amt::before { background: var(--plum); }
+  .kpi-card.k-ipd::before { background: var(--accent); }
+  .kpi-card.k-pkg::before { background: var(--good); }
+  .kpi-card .label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .kpi-card .value {
+    font-family: 'Fraunces', serif;
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .kpi-card .unit {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    margin-left: 2px;
+  }
+  .kpi-card .sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .kpi-card .sub strong { color: var(--ink); font-weight: 600; }
+
+  /* Page 1 detail rows */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 22px 22px;
+  }
+  .card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .card .caption {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+
+  table.tt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .tt th {
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1.5px solid var(--ink);
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+  .tt th.num, .tt td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tt td {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tt tbody tr:last-child td { border-bottom: none; }
+  .tt tfoot td {
+    padding: 11px 6px;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: none;
+    font-weight: 700;
+    background: #faf8f3;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .pill-lab { background: #e3eeef; color: var(--teal); }
+  .pill-opd { background: #fbebd5; color: var(--gold); }
+  .pill-pharm { background: #f0e0eb; color: var(--plum); }
+
+  .trim-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .trim-cell {
+    padding: 16px 14px;
+    background: #faf8f3;
+    border-radius: 3px;
+    border-left: 3px solid var(--ink);
+  }
+  .trim-cell.t1 { border-left-color: #d4a849; }
+  .trim-cell.t2 { border-left-color: #c1432a; }
+  .trim-cell.t3 { border-left-color: #6b3f5c; }
+  .trim-cell.post { border-left-color: #2a6f6a; }
+  .trim-cell .l {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .trim-cell .v {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+    margin-top: 6px;
+  }
+  .trim-cell .vsub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* PAGE 2: Comparison */
+  .compare-controls {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .preset-btn {
+    font-family: inherit;
+    background: white;
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 3px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap.tall { height: 320px; }
+  .mini-kpi {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .mini-kpi .m {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 14px 16px;
+    border-radius: 4px;
+  }
+  .mini-kpi .m .l {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .mini-kpi .m .v {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .mini-kpi .m .d {
+    font-size: 11px;
+    margin-top: 5px;
+    color: var(--ink-soft);
+  }
+  .d.up { color: var(--good); }
+  .d.down { color: var(--accent); }
+
+  .footnote {
+    margin-top: 22px;
+    padding: 14px 18px;
+    background: #fbf7ef;
+    border-left: 3px solid var(--gold);
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .footnote strong { color: var(--ink); font-weight: 600; }
+  .footnote code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #f0ebde;
+    padding: 1px 5px;
+    border-radius: 2px;
+    font-size: 11px;
+    color: var(--ink);
+  }
+
+  @media (max-width: 1100px) {
+    .kpi-big { grid-template-columns: repeat(3, 1fr); }
+    .mini-kpi { grid-template-columns: repeat(3, 1fr); }
+    .detail-grid, .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 16px 12px 40px; }
+    .kpi-big { grid-template-columns: repeat(2, 1fr); }
+    .mini-kpi { grid-template-columns: repeat(2, 1fr); }
+    .brand h1 { font-size: 24px; }
+    .trim-strip { grid-template-columns: repeat(2, 1fr); }
+    .kpi-card .value { font-size: 34px; }
+  }
+
+  .wallet-cells {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .wallet-cell {
+    padding: 16px 16px 14px;
+    background: #faf8f3;
+    border-radius: 3px;
+    border-left: 3px solid var(--ink);
+    text-align: left;
+  }
+  .wallet-cell.wc-all   { border-left-color: var(--ink); }
+  .wallet-cell.wc-opd   { border-left-color: var(--gold); }
+  .wallet-cell.wc-lab   { border-left-color: var(--teal); }
+  .wallet-cell.wc-pharm { border-left-color: var(--plum); }
+  .wallet-cell.wc-post  { border-left-color: var(--accent); }
+  .wallet-cell .lbl {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .wallet-cell .val {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+    margin-top: 6px;
+  }
+  .wallet-cell .sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  @media (max-width: 880px) {
+    .wallet-cells { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .upload-btn {
+    display: inline-block;
+    background: var(--ink);
+    color: white;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    text-align: center;
+    min-width: 150px;
+    transition: background 0.15s;
+  }
+  .upload-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .upload-btn.working { background: var(--gold); border-color: var(--gold); cursor: wait; }
+  .upload-status {
+    width: 100%;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    display: none;
+  }
+  .upload-status.show { display: block; }
+  .upload-status.ok { color: var(--good); border-color: var(--good); }
+  .upload-status.err { color: var(--accent); border-color: var(--accent); }
+
+  .manage-panel {
+    width: 100%;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-top: 12px;
+    padding: 18px 20px;
+  }
+  .manage-inner { max-width: 900px; }
+  .manage-head { display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px; }
+  .close-x { background:none; border:none; font-size:22px; cursor:pointer; color:var(--ink-soft); padding:0 6px; }
+  .close-x:hover { color:var(--accent); }
+  .manage-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .manage-tbl th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); }
+  .manage-tbl td { padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .manage-tbl input[type="text"] { width:100%; }
+  .manage-tbl .row-status { font-size:11px; color:var(--ink-soft); margin-top:3px; }
+  .manage-tbl .row-status.ok { color:var(--good); }
+  .manage-tbl .row-status.err { color:var(--accent); }
+  .manage-add { display:flex; gap:8px; margin-top:12px; }
+  .manage-add input { flex:1; }
+  .rm-btn { background:transparent; color:var(--accent); border:1px solid var(--line); padding:6px 10px; border-radius:3px; cursor:pointer; font-size:12px; font-weight:600; }
+  .rm-btn:hover { background:var(--accent); color:white; border-color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="badge">Live Data · 2 Hospitals</div>
+      <h1>Maternity Wallet Tracker</h1>
+      <div class="sub">Daily WTR & onboarding monitor · select hospital from the filter</div>
+    </div>
+    <div class="controls">
+      <div class="control-group">
+        <label for="hospital">Hospital</label>
+        <select id="hospital">
+          <option value="">— add hospitals below —</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="manage-btn">Data sources</label>
+        <button id="manage-btn" class="upload-btn" style="min-width:170px;">Manage hospitals</button>
+      </div>
+    </div>
+    <div id="upload-status" class="upload-status"></div>
+    <div id="manage-panel" class="manage-panel" style="display:none;">
+      <div class="manage-inner">
+        <div class="manage-head">
+          <strong>Manage hospitals & sheets</strong>
+          <button id="manage-close" class="close-x" aria-label="Close">&times;</button>
+        </div>
+        <div class="caption" style="margin:6px 0 12px;">
+          Each hospital = one Google Sheet with tabs <code>Transaction Data</code>, <code>Onboarding Data</code>, <code>Packages</code> (optional). Share the sheet as <em>Anyone with the link · Viewer</em>.
+          Configuration lives in the URL after <code>#</code> — share the full URL to share the setup.
+        </div>
+        <table class="manage-tbl">
+          <thead><tr><th>Hospital name</th><th>Google Sheet URL</th><th style="width:80px;">&nbsp;</th></tr></thead>
+          <tbody id="manage-body"></tbody>
+        </table>
+        <div class="manage-add">
+          <input type="text" id="add-name" placeholder="Hospital name (e.g. KIMS Gachibowli)">
+          <input type="text" id="add-url" placeholder="Paste Google Sheet URL">
+          <button id="add-btn" class="upload-btn" style="min-width:80px;">Add</button>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
+          <button id="reload-all-btn" class="upload-btn" style="background:var(--accent); border-color:var(--accent);">Reload all data</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-page="daily">Daily Snapshot</button>
+    <button class="tab" data-page="compare">Comparison</button>
+  </div>
+
+  <!-- ============ PAGE 1: DAILY SNAPSHOT ============ -->
+  <div class="page active" id="page-daily">
+
+    <div class="day-banner">
+      <div>
+        <div class="day-label">Showing data for</div>
+        <div class="day-value" id="day-display">—</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="nav-day" id="prev-day">◀ Prev day</button>
+        <input type="date" id="day-picker" style="background:white; color:var(--ink);">
+        <button class="nav-day" id="next-day">Next day ▶</button>
+      </div>
+      <div class="hosp-tag" id="hosp-tag">KIMS Gachibowli</div>
+    </div>
+
+    <div class="kpi-big">
+      <div class="kpi-card k-onboard">
+        <div class="label">New Onboardings</div>
+        <div class="value" id="k-onb">—</div>
+        <div class="sub" id="k-onb-sub">—</div>
+      </div>
+      <div class="kpi-card k-txn">
+        <div class="label">Total Transactions</div>
+        <div class="value" id="k-txn">—</div>
+        <div class="sub" id="k-txn-sub">—</div>
+      </div>
+      <div class="kpi-card k-amt">
+        <div class="label">Total Spend</div>
+        <div class="value" id="k-amt">—</div>
+        <div class="sub" id="k-amt-sub">—</div>
+      </div>
+      <div class="kpi-card k-ipd">
+        <div class="label">Delivery IPDs</div>
+        <div class="value" id="k-ipd">—</div>
+        <div class="sub" id="k-ipd-sub">—</div>
+      </div>
+      <div class="kpi-card k-pkg">
+        <div class="label">ANC Packages Sold</div>
+        <div class="value" id="k-pkg">—</div>
+        <div class="sub" id="k-pkg-sub">—</div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="card">
+        <h3>Transactions — touchpoint × stage</h3>
+        <div class="caption">That day's wallet activity split by touchpoint and patient stage.</div>
+        <table class="tt">
+          <thead>
+            <tr>
+              <th>Touchpoint</th>
+              <th class="num">T1</th>
+              <th class="num">T2</th>
+              <th class="num">T3</th>
+              <th class="num">Post</th>
+              <th class="num">Txns</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="tp-body"></tbody>
+          <tfoot id="tp-foot"></tfoot>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Transacting trimesters</h3>
+        <div class="caption">Which stage of the journey today's spenders are in.</div>
+        <div class="trim-strip" id="trim-strip"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PAGE 2: COMPARISON ============ -->
+  <div class="page" id="page-compare">
+
+    <div style="margin-bottom:20px; color:var(--ink-soft); font-size:13px;">
+      Full lifetime metrics for <strong id="cmp-hospital-name" style="color:var(--ink);">—</strong> · pulled from the linked Google Sheet.
+    </div>
+
+    <div class="mini-kpi" id="cmp-kpi-grid">
+      <!-- Populated by renderCompare() -->
+    </div>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3>Average spend per transacting wallet · touchpoint</h3>
+        <div class="caption">Total spend in each category ÷ unique transacting wallets in that category (Total transacting wallets column uses the overall unique-transacting-wallet count).</div>
+        <table class="tt" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">OPD</th>
+              <th class="num">Lab</th>
+              <th class="num">Pharmacy</th>
+              <th class="num">Package</th>
+              <th class="num" style="border-left:1px solid var(--line);">Overall</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-avg-cat-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3>By transacting trimester (T1 / T2 / T3 / Post-EDD)</h3>
+        <div class="caption">Total spend, unique transacting wallets, avg per wallet, and avg per transaction for each pregnancy stage.</div>
+        <table class="tt" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">T1</th>
+              <th class="num">T2</th>
+              <th class="num">T3</th>
+              <th class="num">Post-EDD</th>
+              <th class="num" style="border-left:1px solid var(--line);">Total</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-trim-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3>Average spend per transaction · touchpoint × trimester</h3>
+        <div class="caption">Category spend in each trimester ÷ transaction count in that cell.</div>
+        <table class="tt" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Touchpoint</th>
+              <th class="num">T1</th>
+              <th class="num">T2</th>
+              <th class="num">T3</th>
+              <th class="num">Post-EDD</th>
+              <th class="num" style="border-left:1px solid var(--line);">All stages</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-avg-txn-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3>Total spend · touchpoint × trimester</h3>
+        <div class="caption">Full spend breakdown across all categories and stages.</div>
+        <table class="tt" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Touchpoint</th>
+              <th class="num">T1</th>
+              <th class="num">T2</th>
+              <th class="num">T3</th>
+              <th class="num">Post-EDD</th>
+              <th class="num" style="border-left:1px solid var(--line);">Total</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-total-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3>By onboarding trimester (cohort behaviour)</h3>
+        <div class="caption">Total spend and average spend of wallets grouped by the trimester in which they were onboarded, regardless of when they transacted later.</div>
+        <table class="tt" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">Onboarded in T1</th>
+              <th class="num">Onboarded in T2</th>
+              <th class="num">Onboarded in T3</th>
+              <th class="num" style="border-left:1px solid var(--line);">All cohorts</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-onbcohort-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    <strong>Data sources:</strong> onboardings from each hospital's maternity master (split by trimester from <code>current_week</code> at onboarding) · transactions from WTR (all <code>SPEND</code> entries in the <code>type</code> column, classified by <code>spend_type</code> into LAB / OPD / PHARM) · transaction trimester computed from txn date vs pregnancy start (onboarding date − current_week × 7 days) with T1=1–12w, T2=13–24w, T3=25–36w, Post = after maternity expiry · packages identified by merchant codes (KIMS: <code>1006V552</code>, Olive: <code>835V1407</code>), one package = one customer-day · IPDs per unique customer where the IPD date = the IPD transaction closest to that customer's expiry/EDD, and amount = sum of all IPD transactions for that customer.
+  </div>
+
+</div>
+
+<script>
+/* ============== DATA ==============
+   Real per-day data from KIMS Gachibowli — built from:
+   - All Transactions sheet (filtered to SPEND types)
+   - Full Maternity Data sheet (Maternity Active Date for onboardings, Trimesters column)
+   - pACKAGES sheet (merchant code 1006V552, positive amounts only)
+   - IPD Sheet4 (IPD transactions, aggregated per unique customer:
+       date = IPD txn closest to EDD, amount = sum of all IPD txns for that customer)
+
+   Compact row format per date (all ints, ₹ amounts in rupees):
+     [0]  onbT1
+     [1]  onbT2
+     [2]  onbT3
+     [3-6]   LAB count: T1, T2, T3, Post
+     [7-10]  OPD count: T1, T2, T3, Post
+     [11-14] PHARM count: T1, T2, T3, Post
+     [15-18] LAB amount
+     [19-22] OPD amount
+     [23-26] PHARM amount
+     [27] ipd count (unique customers whose IPD date falls on this day)
+     [28] ipdAmt (sum of all their IPD transactions)
+     [29] pkg count (packages sold on this day, net of refunds)
+     [30] pkgAmt
+*/
+
+let KIMS_DAILY = {"2024-10-03":[0,0,3,0,0,4,0,0,0,1,0,0,0,0,0,0,0,6680,0,0,0,700,0,0,0,0,0,0,0,0,0],"2024-10-04":[0,1,2,0,0,4,0,0,0,1,0,0,1,2,0,0,0,0,0,0,0,600,0,0,1238,1660,0,0,0,0,0],"2024-10-05":[2,2,3,1,2,3,0,1,1,1,0,4,2,3,0,3270,495,3485,0,600,600,700,0,809,850,6820,0,0,0,0,0],"2024-10-07":[1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,3270,0,0,0,0,0,0,0,0,0,0,0,2,15998,0,0],"2024-10-08":[0,2,1,0,2,0,0,0,0,0,0,2,2,2,0,0,1460,0,0,0,0,0,0,2222,1237,1671,0,0,0,0,0],"2024-10-09":[2,1,2,2,0,0,0,0,0,1,1,4,0,0,1,3270,0,0,0,0,0,600,600,3517,0,0,503,0,0,0,0],"2024-10-10":[0,0,2,0,0,1,0,0,0,2,0,0,2,0,0,0,0,1460,0,0,0,1400,0,0,1233,0,0,0,0,0,0],"2024-10-11":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3999,0,0],"2024-10-14":[0,1,2,0,0,6,0,0,0,1,0,0,0,0,2,0,0,4935,0,0,0,600,0,0,0,0,2252,0,0,0,0],"2024-10-15":[1,0,0,3,0,0,0,0,0,0,0,0,0,0,0,4990,0,0,0,0,0,0,0,0,0,0,0,2,7997,0,0],"2024-10-16":[1,2,0,1,5,0,0,1,1,0,0,0,2,0,0,495,3251,0,0,600,600,0,0,0,1425,0,0,1,3999,0,0],"2024-10-17":[1,1,0,0,2,2,0,2,1,3,0,0,0,3,0,0,3270,482,0,600,600,600,0,0,0,2008,0,0,0,0,0],"2024-10-18":[0,0,0,0,0,0,0,0,0,1,0,2,0,2,0,0,0,0,0,0,0,600,0,802,0,1425,0,1,3999,0,0],"2024-10-19":[0,2,2,0,6,2,0,0,2,2,0,0,0,0,0,0,5930,2990,0,0,1200,1300,0,0,0,0,0,0,0,0,0],"2024-10-21":[1,0,1,4,0,5,0,0,0,2,0,4,0,0,0,2470,0,6885,0,0,0,700,0,6109,0,0,0,0,0,0,0],"2024-10-22":[4,2,1,4,11,2,2,2,3,2,2,6,2,2,0,4965,5855,1460,1460,1200,1800,1200,1200,3632,336,312,0,0,0,0,0],"2024-10-23":[1,0,0,4,0,0,0,0,0,0,0,2,0,0,2,4290,0,0,0,0,0,0,0,6538,0,0,2222,1,3998,0,0],"2024-10-24":[0,1,2,0,2,3,0,0,0,0,0,0,2,0,0,0,4240,5430,0,0,0,0,0,0,9169,0,0,0,0,0,0],"2024-10-25":[1,0,2,1,0,6,1,0,0,4,0,0,0,6,0,1790,0,5450,600,0,0,2650,0,0,0,1658,0,0,0,0,0],"2024-10-26":[1,1,0,0,6,0,0,1,1,1,0,2,3,2,0,0,6935,0,0,700,600,600,0,1935,564,244,0,0,0,0,0],"2024-10-28":[0,1,0,0,1,0,5,0,0,1,0,0,0,1,2,0,9080,0,1870,0,0,600,0,0,0,192,2624,0,0,0,0],"2024-10-29":[0,0,2,0,0,4,4,0,0,1,0,0,0,4,2,0,0,8460,6850,0,0,700,0,0,0,1669,837,1,70000,0,0],"2024-10-30":[0,0,1,0,0,1,0,0,2,3,0,0,0,0,2,0,0,1460,0,0,1850,1800,0,0,0,0,2385,0,0,0,0],"2024-11-01":[0,0,1,0,0,2,2,0,0,0,1,0,0,0,1,0,0,495,2690,0,0,0,600,0,0,0,80,0,0,0,0],"2024-11-02":[0,0,0,0,2,4,2,0,2,1,2,0,4,0,0,0,4240,5980,2375,0,1200,700,1300,0,1747,0,0,0,0,0,0],"2024-11-04":[1,1,2,1,6,5,0,0,6,4,0,0,2,0,0,1460,6195,9010,0,0,3600,2600,0,0,576,0,0,0,0,0,0],"2024-11-05":[2,0,0,4,4,0,0,0,1,0,1,1,3,0,2,3440,1325,0,0,0,600,0,600,449,2547,0,1749,0,0,0,0],"2024-11-06":[1,1,0,0,2,2,0,0,1,1,3,3,2,3,2,0,2520,1460,0,0,750,600,2260,538,367,1130,810,0,0,0,0],"2024-11-07":[0,0,0,0,4,2,0,0,2,1,0,0,0,2,0,0,6880,495,0,0,1200,600,0,0,0,1718,0,2,89437,0,0],"2024-11-08":[1,0,1,2,0,5,0,0,0,0,1,0,0,4,3,1790,0,3470,0,0,0,0,600,0,0,4980,1512,0,0,0,0],"2024-11-09":[2,2,1,5,5,0,0,1,2,2,2,1,9,4,2,11730,7490,0,0,600,1200,1200,1300,6049,9915,502,449,0,0,2,7998],"2024-11-11":[0,0,0,0,0,2,0,0,1,0,2,0,0,0,3,0,0,1990,0,0,600,0,1250,0,0,0,2366,0,0,1,150],"2024-11-12":[0,0,0,0,0,0,6,0,0,0,1,0,0,3,2,0,0,0,3270,0,0,0,600,0,0,366,6349,0,0,0,0],"2024-11-13":[1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,3139,0,0,0,1,100000,0,0],"2024-11-14":[0,0,0,0,0,0,4,0,0,2,0,3,0,5,1,0,0,0,4730,0,0,1200,0,2779,0,1864,82,0,0,0,0],"2024-11-15":[0,1,0,0,2,9,0,0,1,2,0,0,0,4,0,0,2990,10330,0,0,600,1200,0,0,0,804,0,1,20242,0,0],"2024-11-16":[0,1,0,0,1,2,0,0,0,2,1,1,0,0,3,0,4240,1460,0,0,0,1300,700,11,0,0,461,0,0,0,0],"2024-11-17":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,292,0,0,0,0,0],"2024-11-18":[1,1,0,1,2,2,0,0,3,3,0,0,2,2,0,3270,2990,495,0,0,2200,2000,0,0,2738,156,0,2,38000,2,7999],"2024-11-19":[0,0,0,2,0,0,0,1,0,0,0,0,0,3,0,5060,0,0,0,600,0,0,0,0,0,1943,0,0,0,0,0],"2024-11-20":[1,0,1,1,2,0,0,0,2,1,0,5,2,2,0,495,-3270,0,0,0,1200,500,0,2475,449,1614,0,0,0,0,0],"2024-11-21":[1,1,0,2,2,2,0,1,1,1,2,0,1,0,1,3270,2100,1460,0,700,700,600,1400,0,2329,0,192,3,203271,0,0],"2024-11-22":[1,0,1,0,2,2,4,1,0,1,2,2,2,2,4,0,2070,1460,2550,600,0,600,1300,5578,2444,116,3103,1,100000,1,3999],"2024-11-23":[0,1,1,6,2,4,6,0,2,2,5,0,0,2,2,3480,1780,3520,5280,0,1300,1200,3300,0,0,1267,5171,0,0,1,3999],"2024-11-24":[0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,500,0,0,0,0,449,0,0,0,0,0,0,0],"2024-11-25":[0,0,1,0,2,0,2,0,1,1,2,2,0,6,4,0,2990,0,2820,0,700,800,1350,1070,0,1512,4095,3,173005,0,0],"2024-11-26":[0,1,1,0,2,4,0,0,1,0,0,2,4,0,1,0,1290,6195,0,0,600,0,0,449,2749,0,1900,1,8640,1,7999],"2024-11-27":[0,0,0,0,2,0,2,0,0,1,0,0,0,0,0,0,6370,0,500,0,0,800,0,0,0,0,0,0,0,0,0],"2024-11-28":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,3,0,0,0,910,0,0,0,0,0,0,0,609,0,0,0,0],"2024-11-30":[0,0,0,0,0,0,2,0,1,0,0,0,2,0,0,0,0,0,1080,0,600,0,0,0,2444,0,0,1,24843,0,0],"2024-12-01":[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,449,0,0,0,0,0,0],"2024-12-02":[0,1,0,0,4,8,3,0,0,3,3,0,0,0,0,0,8710,4205,2870,0,0,1800,1800,0,0,0,0,0,0,0,0],"2024-12-03":[0,0,0,0,0,0,0,0,0,3,0,0,0,2,0,0,0,0,0,0,0,1800,0,0,0,350,0,0,0,0,0],"2024-12-04":[1,0,0,0,2,0,0,0,3,1,0,3,4,1,2,0,4240,0,0,0,1900,600,0,6384,2601,192,283,0,0,0,0],"2024-12-05":[0,0,1,0,0,2,0,0,0,2,3,0,0,0,0,0,0,7380,0,0,0,1200,1900,0,0,0,0,0,0,0,0],"2024-12-06":[0,0,0,0,2,0,0,0,1,1,2,0,2,0,2,0,495,0,0,0,600,600,1200,0,449,0,9037,0,0,0,0],"2024-12-07":[0,0,0,0,2,6,2,0,1,4,2,0,0,1,3,0,600,8690,4450,0,600,2500,1300,0,0,384,1556,0,0,0,0],"2024-12-09":[1,0,0,0,0,4,0,0,1,4,5,2,4,8,0,0,0,4630,0,0,600,2700,3900,401,1666,1743,0,2,44955,2,7999],"2024-12-10":[0,0,1,0,0,5,0,0,0,1,0,0,0,0,0,0,0,5005,0,0,0,700,0,0,0,0,0,0,0,0,0],"2024-12-11":[1,0,0,2,4,2,0,0,1,1,0,0,2,5,0,3010,7230,1460,0,0,600,600,0,0,1416,1079,0,0,0,0,0],"2024-12-12":[0,1,0,0,2,0,0,0,0,2,0,0,0,4,0,0,3320,0,0,0,0,1200,0,0,0,386,0,0,0,1,7999],"2024-12-13":[0,0,3,0,2,10,0,0,2,0,0,0,0,10,0,0,2990,11940,0,0,1600,0,0,0,0,7921,0,0,0,0,0],"2024-12-14":[2,0,0,2,0,2,0,0,0,2,0,4,2,4,4,3270,0,2100,0,0,0,1200,0,5089,449,918,20104,0,0,0,0],"2024-12-15":[0,0,0,0,2,0,0,0,0,0,0,0,2,0,0,0,320,0,0,0,0,0,0,0,135,0,0,0,0,0,0],"2024-12-16":[1,0,1,3,0,4,0,0,1,2,0,1,2,0,0,1745,0,7480,0,0,750,1200,0,628,449,0,0,4,87156,1,3999],"2024-12-17":[0,0,0,0,1,0,0,1,0,1,0,0,2,0,0,0,1860,0,0,600,0,600,0,0,320,0,0,0,0,1,7999],"2024-12-18":[1,0,0,5,5,0,0,1,1,1,0,2,0,5,0,6080,1120,0,0,600,700,600,0,311,0,4225,0,0,0,1,7999],"2024-12-19":[0,0,0,0,0,2,2,0,1,2,1,0,0,2,2,0,0,910,495,0,600,1200,600,0,0,1216,449,0,0,0,0],"2024-12-20":[0,1,0,0,0,0,0,0,1,0,2,0,9,2,0,0,0,0,0,0,1000,0,1300,0,9228,913,0,0,0,1,7999],"2024-12-21":[1,0,0,1,2,11,0,0,3,4,0,2,1,9,0,1790,4240,11465,0,0,1800,2500,0,6750,1545,19171,0,2,94038,0,0],"2024-12-22":[0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,2421,0,0,0,0,0],"2024-12-23":[0,0,0,0,0,0,2,0,0,2,2,0,0,2,2,0,0,0,495,0,0,1200,1200,0,0,634,204,0,0,0,0],"2024-12-24":[0,0,0,2,2,2,1,0,1,0,1,0,0,0,1,3940,1990,1290,3305,0,650,0,700,0,0,0,2443,0,0,1,7999],"2024-12-26":[0,0,0,2,0,4,0,1,0,2,6,0,2,4,5,1020,0,2920,0,700,0,1300,4700,0,449,1829,7118,1,19283,1,7999],"2024-12-27":[0,0,0,2,0,0,2,1,2,1,0,0,1,3,0,495,0,0,1460,600,1600,600,0,0,30,931,0,0,0,1,7999],"2024-12-28":[2,0,0,10,2,3,0,4,0,4,0,6,0,0,0,2580,1790,1690,0,1800,0,2400,0,1857,0,0,0,0,0,0,0],"2024-12-30":[0,1,1,0,3,2,2,0,2,0,4,0,2,2,4,0,6840,2990,1460,0,1300,0,2450,0,2465,384,830,0,0,0,0],"2024-12-31":[0,0,0,0,0,0,0,0,1,0,0,1,3,0,2,0,0,0,0,0,800,0,0,449,4408,0,9869,0,0,0,0],"2025-01-01":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,1460,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-01-02":[0,0,0,0,2,0,0,0,1,2,0,0,2,4,0,0,3260,0,0,0,600,1200,0,0,393,18201,0,0,0,0,0],"2025-01-03":[0,0,0,0,0,2,0,0,1,0,1,0,2,0,0,0,0,1990,0,0,600,0,600,0,449,0,0,0,0,0,0],"2025-01-04":[0,0,0,0,2,0,2,0,1,2,1,0,2,2,0,0,2220,0,4240,0,600,1200,600,0,564,60,0,0,0,0,0],"2025-01-05":[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,944,0,0,0,0,0,0],"2025-01-06":[0,0,0,2,2,0,0,1,1,1,0,2,0,1,0,495,4240,0,0,600,600,600,0,858,0,71,0,2,95145,1,7999],"2025-01-07":[0,0,0,0,0,2,5,0,1,4,3,0,4,2,0,0,0,2990,500,0,600,2600,2200,0,1384,514,0,0,0,0,0],"2025-01-09":[0,0,0,0,2,2,4,0,2,1,2,0,2,1,2,0,1460,4130,1995,0,1600,600,1200,0,449,54,672,0,0,0,0],"2025-01-10":[0,0,0,0,0,1,0,1,0,2,0,2,0,0,0,0,0,2990,0,600,0,1200,0,2052,0,0,0,0,0,1,7999],"2025-01-11":[1,0,0,2,0,1,0,1,0,2,1,0,0,1,1,5840,0,1460,0,1000,0,1200,600,0,0,25,2443,0,0,0,0],"2025-01-13":[0,0,0,2,0,2,0,0,0,0,1,2,0,0,0,1790,0,1790,0,0,0,0,650,3219,0,0,0,0,0,1,7999],"2025-01-15":[1,0,0,0,0,0,0,0,1,3,2,0,4,0,2,0,0,0,0,0,600,1800,1200,0,3518,0,1165,0,0,0,0],"2025-01-16":[2,0,0,2,4,0,3,0,1,0,0,0,4,0,0,3085,9500,0,1790,0,700,0,0,0,1653,0,0,0,0,0,0],"2025-01-17":[0,0,0,0,0,2,3,2,0,1,1,0,0,1,0,0,0,2520,5965,1200,0,750,700,0,0,588,0,0,0,0,0],"2025-01-18":[0,0,0,0,0,2,2,0,0,0,3,0,0,0,0,0,0,2990,9218,0,0,0,1500,0,0,0,0,0,0,0,0],"2025-01-20":[0,0,0,0,3,2,0,1,5,1,0,1,2,2,2,0,5335,1460,0,700,2400,700,0,449,858,449,9142,0,0,0,0],"2025-01-21":[0,0,0,0,2,2,0,0,1,2,0,4,2,2,0,0,4240,1460,0,0,600,1200,0,469,9107,606,0,0,0,0,0],"2025-01-22":[0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2160,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-01-23":[1,2,4,4,0,2,0,1,0,0,0,2,2,0,0,2370,0,1020,0,700,0,0,0,401,1148,0,0,0,0,0,0],"2025-01-24":[0,0,0,0,0,4,0,0,0,1,0,0,1,0,0,0,0,3220,0,0,0,600,0,0,449,0,0,0,0,0,0],"2025-01-25":[0,0,0,0,3,3,2,0,2,6,1,0,2,4,2,0,815,2285,2990,0,1300,3900,600,0,449,2534,1555,0,0,0,0],"2025-01-27":[0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,5250,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-01-28":[0,0,0,0,0,0,0,0,0,3,0,0,0,4,0,0,0,0,0,0,0,1800,0,0,0,9626,0,1,75000,0,0],"2025-01-29":[0,1,0,0,1,0,0,0,0,0,0,0,2,0,0,0,3270,0,0,0,0,0,0,0,1374,0,0,0,0,0,0],"2025-01-30":[0,0,0,0,0,2,2,0,0,1,1,1,0,0,0,0,0,1460,1460,0,0,600,800,449,0,0,0,0,0,0,0],"2025-01-31":[0,0,0,2,0,4,0,0,0,3,0,0,2,2,0,1790,0,2920,0,0,0,1900,0,0,2143,1307,0,0,0,0,0],"2025-02-01":[3,0,4,2,2,10,0,4,1,6,1,3,2,0,0,1790,1460,7440,0,2500,600,3900,1200,1154,1290,0,0,0,0,1,7999],"2025-02-02":[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,878,0,0,0,0,0,0],"2025-02-03":[2,0,0,0,0,2,0,1,1,1,2,4,0,5,1,0,0,1460,0,600,600,600,1200,4213,0,797,215,0,0,0,0],"2025-02-04":[0,1,2,0,3,2,0,0,0,1,3,0,2,2,3,0,1990,2990,0,0,0,600,2200,0,449,865,1471,0,0,0,0],"2025-02-05":[1,0,0,0,0,0,0,0,2,0,2,1,4,5,4,0,0,0,0,0,1200,0,1250,560,3746,2547,2117,0,0,0,0],"2025-02-06":[3,2,0,3,4,2,0,1,2,2,1,0,1,6,0,3580,3690,320,0,600,1200,1350,600,0,118,3230,0,1,30000,0,0],"2025-02-07":[0,0,3,0,0,3,4,0,0,1,1,0,0,10,1,0,0,5090,7860,0,0,600,700,0,0,1996,44,2,100000,0,0],"2025-02-08":[3,1,1,4,2,3,2,1,0,4,6,0,0,10,5,5750,3960,2960,2990,600,0,2400,4300,0,0,4299,11205,0,0,1,7999],"2025-02-10":[0,0,3,0,2,6,0,0,0,7,1,1,2,0,0,0,3560,9200,0,0,0,3200,1000,102,1388,0,0,6,151025,0,0],"2025-02-11":[0,0,1,0,2,4,0,0,0,1,1,0,0,8,2,0,2505,1620,0,0,0,600,600,0,0,3827,506,1,5000,0,0],"2025-02-12":[0,0,0,2,2,2,0,0,0,0,0,0,0,1,2,3000,4240,2990,0,0,0,0,0,0,0,206,1015,1,12267,0,0],"2025-02-13":[0,1,0,0,2,0,0,0,0,1,0,0,2,0,0,0,1460,0,0,0,0,-600,0,0,449,0,0,1,10159,0,0],"2025-02-14":[4,0,0,3,2,4,2,3,1,1,0,4,3,2,0,3580,1790,4760,2990,1800,600,800,0,1912,2549,3967,0,0,0,0,0],"2025-02-15":[1,1,0,0,8,3,2,2,3,2,0,2,5,4,4,0,14140,1960,2495,1600,1800,1200,0,6180,3389,5237,20096,0,0,0,0],"2025-02-16":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1141,0,0,0,0],"2025-02-17":[0,0,1,0,1,6,0,3,1,0,0,2,1,1,2,0,3440,7245,0,1460,600,0,0,2295,688,1492,642,3,129570,0,0],"2025-02-18":[0,0,0,0,0,0,0,0,1,0,1,0,0,0,4,0,0,0,0,0,600,0,600,0,0,0,9755,0,0,0,0],"2025-02-19":[0,0,0,0,0,3,2,0,1,2,1,0,2,0,0,0,0,2000,2520,0,800,1200,750,0,500,0,0,0,0,0,0],"2025-02-20":[0,0,0,0,2,4,9,0,2,2,3,0,1,2,4,0,980,-1000,8970,0,1500,1200,1300,0,449,1431,9266,0,0,0,0],"2025-02-21":[3,0,0,4,2,2,4,4,1,2,2,9,0,2,0,5750,1460,2990,890,2400,600,1300,1200,4156,0,80,0,0,0,0,0],"2025-02-22":[3,0,1,6,0,5,1,1,0,2,3,3,2,0,0,7820,0,5910,230,600,0,1200,1900,1013,449,0,0,0,0,0,0],"2025-02-23":[1,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,0,0,449,0,449,0,0,0,0,0],"2025-02-24":[2,0,0,2,0,2,0,1,3,3,1,0,4,0,0,3270,0,2960,0,700,1800,1800,600,0,2677,0,0,1,7672,0,0],"2025-02-25":[1,1,1,3,2,4,0,1,0,1,1,4,4,13,4,3250,3960,3680,0,600,0,600,600,2509,1348,7985,855,1,60000,1,7999],"2025-02-26":[1,0,0,0,0,4,0,1,1,3,0,6,0,1,0,0,0,10635,0,600,600,1900,0,3350,0,325,0,0,0,0,0],"2025-02-27":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2586,0,1,15000,0,0],"2025-02-28":[0,0,0,0,4,0,2,0,0,0,4,0,0,0,4,0,2440,0,500,0,0,0,2500,0,0,0,9676,0,0,0,0],"2025-03-01":[2,0,0,2,0,2,4,0,0,0,3,4,0,0,1,160,0,2990,12540,0,0,0,2550,4099,0,0,36,1,55294,0,0],"2025-03-02":[0,0,0,0,1,1,0,0,0,0,0,0,2,1,0,0,2290,1680,0,0,0,0,0,0,747,519,0,0,0,0,0],"2025-03-03":[2,0,1,1,3,14,0,1,2,5,1,3,7,6,4,1790,2100,11970,0,600,1250,3250,600,2537,5963,3841,303,1,30731,0,0],"2025-03-04":[0,0,1,0,0,4,1,1,1,0,1,2,3,5,0,0,0,4310,1580,600,1000,0,1200,6058,1338,2218,0,0,0,1,7999],"2025-03-05":[0,0,1,0,0,4,0,0,0,0,0,5,0,4,0,0,0,1300,0,0,0,0,0,11326,0,988,0,0,0,0,0],"2025-03-06":[0,0,0,0,0,2,0,0,2,2,2,4,0,4,0,0,0,0,0,0,600,1200,1200,11616,0,118,0,2,126002,0,0],"2025-03-07":[0,0,0,0,0,0,0,0,1,1,2,3,1,0,0,0,0,0,0,0,600,600,1200,9773,103,0,0,0,0,0,0],"2025-03-08":[1,0,0,3,0,4,2,6,1,5,2,8,0,7,2,3350,0,4450,2990,4550,600,3150,1300,15459,0,5194,9225,0,0,1,7999],"2025-03-09":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,84,0,0,0,0,0],"2025-03-10":[1,0,1,8,2,4,0,4,1,4,1,0,1,3,0,0,6370,2920,0,1900,600,2900,1000,0,1620,2900,0,4,136386,0,0],"2025-03-11":[0,0,0,4,0,0,0,1,0,0,0,2,0,0,2,2950,0,0,0,800,0,0,0,4165,0,0,332,0,0,0,0],"2025-03-12":[0,0,0,0,0,1,2,0,0,0,0,0,0,1,1,0,0,1500,2990,0,0,0,0,0,0,567,1511,0,0,0,0],"2025-03-13":[0,0,0,2,0,0,0,0,1,0,2,2,3,0,1,1790,0,0,0,0,540,0,1200,4302,1685,0,30,0,0,0,0],"2025-03-15":[3,0,0,5,2,0,2,1,5,1,2,2,2,2,1,9020,2990,0,1460,600,3400,600,1200,5771,2444,2892,30,4,199595,0,0],"2025-03-16":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,292,0,0,0,0,0,0,0],"2025-03-17":[0,0,0,0,1,2,0,0,2,3,0,0,0,6,0,0,4240,1460,0,0,1600,2200,0,0,0,2447,0,2,26900,0,0],"2025-03-18":[1,0,0,3,4,0,0,2,2,0,0,8,3,4,0,10440,2975,0,0,1200,1200,0,0,12094,9634,1396,0,0,0,0,0],"2025-03-19":[2,0,0,1,0,1,0,0,2,1,3,2,0,1,0,3270,0,230,0,0,1300,600,1900,148,0,1186,0,0,0,0,0],"2025-03-20":[1,0,0,4,0,0,1,2,0,0,0,2,0,2,2,9280,0,0,1500,1300,0,0,0,785,0,188,1900,2,126000,0,0],"2025-03-21":[0,0,0,0,0,2,0,1,1,3,1,0,2,2,0,0,0,2990,0,600,600,1800,600,0,834,363,0,2,16819,0,0],"2025-03-22":[1,0,0,7,0,5,0,2,1,3,2,5,2,4,2,11090,0,5400,0,1200,600,1900,1600,6317,429,2046,72,0,0,0,0],"2025-03-24":[1,0,0,2,5,8,4,2,5,1,1,4,4,3,1,3270,10310,5530,4410,1300,2500,600,600,4579,2056,2189,17,1,15392,0,0],"2025-03-25":[0,0,0,2,0,2,0,1,0,2,3,0,0,0,0,980,0,4010,0,700,0,1300,2200,0,0,0,0,1,35000,0,0],"2025-03-26":[1,0,0,0,0,0,0,0,1,0,1,4,2,0,1,0,0,0,0,0,600,0,600,5082,216,0,236,1,30000,0,0],"2025-03-27":[1,0,1,0,0,2,0,1,2,2,2,1,0,5,2,0,0,2990,0,700,1300,1300,1200,256,0,6998,9218,3,100036,0,0],"2025-03-28":[0,0,0,0,0,4,0,1,1,3,2,2,2,7,2,0,0,2450,0,600,800,2200,1200,298,858,6875,9225,1,59256,0,0],"2025-03-29":[2,0,0,0,0,2,2,1,0,1,1,5,0,2,0,0,0,495,2990,1000,0,600,700,1153,0,832,0,1,5000,0,0],"2025-03-31":[0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,398,1257,0,0,0,0,0],"2025-04-01":[1,0,0,0,2,2,0,0,1,3,2,4,7,1,0,0,420,1460,0,0,600,1800,1200,1888,11257,139,0,0,0,0,0],"2025-04-02":[0,0,0,0,0,4,0,0,0,2,2,2,0,6,0,0,0,2000,0,0,0,1200,1350,2444,0,3580,0,0,0,0,0],"2025-04-03":[3,0,0,6,4,2,0,1,2,0,2,1,2,0,1,6450,8250,2990,0,800,1400,0,1200,4578,2949,0,858,0,0,0,0],"2025-04-04":[0,0,0,0,2,0,5,0,0,1,1,0,2,1,4,0,1590,0,4730,0,0,1500,600,0,398,1492,3628,1,9371,0,0],"2025-04-05":[0,0,0,2,3,0,4,1,1,2,1,2,0,0,0,1790,5980,0,5990,500,600,1200,750,1206,0,0,0,0,0,0,0],"2025-04-07":[0,0,0,0,2,6,0,0,1,2,2,0,0,1,0,0,1100,6570,0,0,700,1700,700,0,0,464,0,0,0,0,0],"2025-04-08":[0,0,0,0,5,8,4,0,3,3,3,0,6,3,7,0,3080,8390,2925,0,2400,1900,2000,0,1187,985,12268,0,0,0,0],"2025-04-09":[0,0,0,2,0,0,0,0,0,0,1,2,2,2,0,1790,0,0,0,0,0,0,600,127,670,633,0,0,0,0,0],"2025-04-10":[0,0,1,0,0,8,1,1,3,0,0,0,4,5,1,0,0,6450,1045,600,1800,0,0,0,2565,4280,81,0,0,0,0],"2025-04-11":[0,0,1,2,4,2,0,0,1,2,0,0,0,2,0,1790,4820,1460,0,0,600,1200,0,0,0,2134,0,3,105999,0,0],"2025-04-12":[0,0,0,0,0,2,0,1,2,3,0,3,0,2,0,0,0,2990,0,600,1300,600,0,2076,0,535,0,0,0,0,0],"2025-04-13":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,0,0,0,0,0,0,0,0,0,0,474,712,0,0,0,0],"2025-04-14":[1,0,0,6,0,4,6,0,1,1,4,1,4,1,2,5040,0,3310,5360,0,600,1000,2400,699,3530,1002,866,0,0,0,0],"2025-04-15":[0,0,0,0,2,0,1,0,3,0,4,0,0,1,2,0,1460,0,600,0,1900,0,1800,0,0,122,9282,0,0,0,0],"2025-04-16":[0,0,0,0,0,0,0,0,0,0,2,0,0,0,3,0,0,0,0,0,0,0,1100,0,0,0,591,0,0,0,0],"2025-04-17":[0,0,0,0,4,2,0,0,2,1,3,0,2,2,4,0,6070,4265,0,0,1300,700,2000,0,449,2068,1766,0,0,0,0],"2025-04-18":[1,0,0,0,2,0,0,0,3,0,0,1,0,2,0,0,2590,0,0,0,2100,0,0,3355,0,280,0,3,106399,0,0],"2025-04-19":[0,1,0,0,3,4,2,0,3,4,3,0,4,2,2,0,4240,3450,2000,0,1900,2800,1900,0,5550,440,9736,0,0,0,0],"2025-04-21":[2,0,1,2,0,4,0,1,0,2,0,0,0,3,1,3580,0,7730,0,700,0,1200,0,0,0,945,110,0,0,0,0],"2025-04-22":[0,0,0,0,0,0,4,0,0,0,0,2,0,1,1,0,0,0,0,0,0,0,0,795,0,424,798,0,0,0,0],"2025-04-23":[1,0,1,2,6,2,0,0,2,3,0,0,6,0,1,1790,6580,4010,0,0,1700,1300,0,0,12393,0,858,2,108778,0,0],"2025-04-24":[0,0,0,2,2,3,0,1,1,2,3,0,1,0,8,790,2540,3630,0,600,800,1200,2000,0,5000,0,21121,0,0,0,0],"2025-04-25":[3,1,0,2,4,0,0,3,0,2,0,0,0,4,0,1790,4830,0,0,1400,0,1200,0,0,0,9542,0,2,114605,0,0],"2025-04-26":[2,2,0,2,4,0,2,1,4,0,3,8,10,0,8,1460,8590,0,500,600,2400,0,3100,5871,6544,0,11029,0,0,0,0],"2025-04-27":[0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,752,0,0,0,0,0],"2025-04-28":[0,1,1,2,7,6,0,0,5,3,0,3,4,5,2,1790,10280,9750,0,0,3650,3130,0,3462,3783,670,5745,0,0,0,0],"2025-04-29":[2,0,0,2,0,0,0,0,0,0,1,1,0,0,0,1790,0,0,0,0,0,0,600,5661,0,0,0,0,0,0,0],"2025-04-30":[0,0,1,2,0,5,0,0,1,0,0,0,2,4,2,1490,0,14555,0,0,1000,0,0,0,309,1337,378,0,0,0,0],"2025-05-01":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,200,0,1,90000,0,0],"2025-05-02":[0,0,0,1,0,0,1,0,2,1,1,3,2,1,2,1790,0,0,280,0,1200,600,600,8032,3595,100,2452,2,120059,0,0],"2025-05-03":[3,0,0,3,1,5,0,1,0,2,2,1,2,2,4,3580,2990,3840,0,600,0,1200,1200,30,1377,164,4288,1,100000,0,0],"2025-05-04":[0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,0,0,0,0,429,2872,0,0,0,0,0],"2025-05-05":[2,0,1,2,0,5,0,0,0,2,2,4,0,2,2,1790,0,6960,0,0,0,1200,1300,1060,0,742,594,0,0,0,0],"2025-05-06":[0,1,1,1,1,5,0,1,0,4,0,4,4,4,0,1295,1460,7985,0,600,0,2600,0,4784,1757,798,0,0,0,0,0],"2025-05-07":[0,0,1,2,0,0,0,2,1,0,0,2,0,2,0,6460,0,0,0,1600,700,0,0,-879,0,523,0,1,100000,0,0],"2025-05-08":[1,0,0,0,0,2,0,0,0,2,1,2,0,0,1,0,0,1380,0,0,0,1200,600,6989,0,0,217,3,75000,0,0],"2025-05-09":[1,0,0,4,0,2,2,0,0,1,3,4,0,3,5,4060,0,1460,1790,0,0,600,1950,1865,0,1238,3329,0,0,0,0],"2025-05-10":[1,2,0,0,6,4,0,3,7,1,3,0,8,2,3,0,3080,3490,0,2150,4700,700,1950,0,7931,1556,9404,0,0,0,0],"2025-05-12":[1,0,0,6,2,10,6,3,1,6,4,2,7,2,6,5370,1460,12360,2890,2050,600,3150,2400,469,2348,1585,20323,0,0,0,0],"2025-05-13":[1,0,0,3,0,0,0,2,1,0,1,3,2,2,0,7240,0,0,0,1350,600,0,600,8047,2414,1469,0,0,0,0,0],"2025-05-14":[0,0,0,0,2,2,0,0,0,2,3,0,1,0,2,0,4240,2990,0,0,0,1300,1900,0,225,0,213,0,0,0,0],"2025-05-15":[1,0,0,4,4,1,10,0,0,0,1,4,1,0,9,3580,4160,1460,7500,0,0,0,700,916,94,0,14367,0,0,0,0],"2025-05-16":[0,0,0,0,0,0,0,0,3,2,1,0,2,0,2,0,0,0,0,0,2200,600,600,0,2884,0,2011,0,0,0,0],"2025-05-17":[4,0,0,14,1,7,0,1,1,2,0,4,2,3,0,13150,1590,4450,0,700,800,1200,0,7031,749,2091,0,2,70000,0,0],"2025-05-18":[0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,3207,0,0,0,0,0],"2025-05-19":[4,0,1,2,5,0,0,2,7,1,0,2,4,0,0,1790,11470,0,0,1300,4900,600,0,3592,3539,0,0,1,16805,0,0],"2025-05-20":[1,0,0,4,0,6,0,0,0,0,2,4,1,0,3,17410,0,4390,0,0,0,0,1200,2824,595,0,9785,3,92462,1,3999],"2025-05-21":[1,0,0,0,0,6,2,1,0,2,0,0,1,2,0,0,0,8870,4490,600,0,1600,0,0,449,1829,0,0,0,1,7999],"2025-05-22":[0,0,0,0,2,0,0,0,1,0,0,0,2,0,2,0,1460,0,0,0,600,0,0,0,2444,0,613,2,19731,0,0],"2025-05-23":[3,0,0,2,5,4,0,0,1,3,2,5,1,2,2,-3270,3160,4370,0,0,700,1900,1200,6761,71,451,1181,0,0,0,0],"2025-05-24":[0,0,0,2,5,1,2,3,0,0,1,1,3,0,0,1080,6470,500,3340,2550,0,0,800,99,2595,0,0,0,0,0,0],"2025-05-25":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,134,0,0,0,0,0,0],"2025-05-26":[1,1,2,6,0,4,0,2,3,4,0,4,5,6,3,7540,0,3310,0,1300,2200,2400,0,727,5480,4906,4025,2,9520,1,7999],"2025-05-27":[0,0,0,1,0,0,0,0,3,0,2,0,2,0,0,4155,0,0,0,0,1900,0,1800,0,347,0,0,0,0,0,0],"2025-05-28":[0,0,0,4,0,0,1,4,0,2,3,8,0,0,4,2280,0,0,1490,2600,0,600,1800,4776,0,0,2665,0,0,0,0],"2025-05-29":[1,0,0,2,0,0,0,0,0,1,1,8,2,3,3,1790,0,0,0,0,0,600,600,8842,1716,1632,9254,0,0,0,0],"2025-05-30":[1,0,0,7,0,2,2,4,0,0,1,4,0,0,2,10810,0,3505,910,2400,0,0,600,6235,0,0,9242,2,85000,0,0],"2025-05-31":[0,1,1,2,4,13,0,1,2,8,1,2,3,5,0,1380,3810,18375,0,600,1300,5000,600,962,543,799,0,0,0,0,0],"2025-06-01":[0,0,0,0,0,1,0,0,0,0,0,0,0,1,2,0,0,1515,0,0,0,0,0,0,0,2250,597,0,0,0,0],"2025-06-02":[4,1,1,7,0,0,2,3,0,3,2,4,0,4,3,17720,0,0,790,1800,0,1700,1300,962,0,878,10068,3,38310,4,23996],"2025-06-03":[0,0,1,2,2,4,0,2,1,1,3,11,6,0,2,3810,2100,-1460,0,1100,600,700,1900,10181,1691,0,2499,2,23539,1,3999],"2025-06-04":[0,0,0,0,0,3,2,0,0,0,2,0,0,0,1,0,0,4470,1790,0,0,0,1200,0,0,0,181,1,70000,0,0],"2025-06-05":[1,1,0,0,6,3,2,2,3,3,1,1,0,3,0,0,5260,5980,1400,600,2300,2150,600,847,0,750,0,1,15000,1,7999],"2025-06-06":[0,2,0,0,4,0,0,1,1,0,0,0,4,0,0,0,9500,0,0,1000,700,0,0,0,4555,0,0,0,0,0,0],"2025-06-07":[1,0,0,1,0,1,0,2,0,1,0,0,3,1,0,-1790,0,2990,0,0,0,600,0,0,1684,227,0,0,0,0,0],"2025-06-08":[0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,2227,677,0,0,0,0,0,0],"2025-06-09":[2,0,0,6,2,0,2,4,1,5,4,5,0,4,2,4660,5260,0,1570,2600,700,3500,2400,9098,0,1020,3125,0,0,2,11998],"2025-06-10":[0,1,0,2,0,6,0,1,0,2,1,2,4,2,2,3350,0,11470,0,1000,0,1200,600,881,889,5126,2444,0,0,0,0],"2025-06-11":[0,0,0,2,0,4,0,0,0,0,1,0,0,0,2,1790,0,6440,0,0,0,0,700,0,0,0,5066,0,0,0,0],"2025-06-12":[1,0,0,2,0,4,0,1,0,2,0,2,0,0,0,9950,0,7850,0,600,0,1200,0,614,0,0,0,1,10000,0,0],"2025-06-13":[1,0,0,1,0,4,0,0,0,2,1,1,2,4,0,2580,0,5980,0,0,0,1300,600,2167,3179,1596,0,1,50000,0,0],"2025-06-14":[5,1,2,11,2,4,0,1,4,1,1,11,8,3,4,21630,2990,2920,0,600,2500,600,600,16148,15599,2081,11667,0,0,1,7999],"2025-06-15":[0,0,0,0,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,0,0,249,0,794,0,0,0,0,0],"2025-06-16":[0,0,0,3,0,0,0,3,1,0,2,5,4,1,6,5340,0,0,0,2500,600,0,1200,10898,907,650,5542,2,46166,0,0],"2025-06-17":[1,1,0,2,2,3,0,0,2,3,1,0,4,0,4,5630,2750,6410,0,0,1350,2300,600,0,7232,0,3044,0,0,0,0],"2025-06-18":[0,1,0,0,0,0,1,0,1,3,0,2,4,2,2,0,0,0,2990,0,600,2300,0,881,2982,149,9218,1,40499,0,0],"2025-06-19":[2,0,0,2,2,0,0,1,1,1,1,0,0,3,3,3270,6360,0,0,700,700,600,600,0,0,3513,9295,0,0,0,0],"2025-06-21":[0,1,1,6,2,4,2,1,1,5,0,1,1,5,4,17210,3000,8770,2330,600,600,3300,0,1006,1819,2933,13499,1,30355,3,23997],"2025-06-22":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,991,0,0,0,0,0,0,0],"2025-06-23":[1,0,0,5,6,6,0,1,1,6,0,5,3,2,1,4291,14235,8970,0,600,600,3700,0,4058,1792,515,26,1,50000,0,0],"2025-06-24":[2,1,0,3,3,2,0,1,3,3,3,0,2,7,4,4370,2920,2990,0,600,1950,1800,1300,0,919,4426,11246,1,5745,0,0],"2025-06-25":[0,0,0,0,0,0,2,0,0,1,2,0,0,0,2,0,0,0,1590,0,0,600,1400,0,0,0,432,1,33180,0,0],"2025-06-26":[0,1,0,0,1,8,0,0,1,7,0,0,0,3,0,0,4240,9000,0,0,600,5150,0,0,0,1516,0,0,0,0,0],"2025-06-27":[0,0,0,6,0,4,4,2,1,4,1,4,2,5,2,10910,0,5980,2500,1300,600,2300,600,6227,350,2773,125,1,80000,0,0],"2025-06-28":[1,1,0,4,6,2,0,2,3,1,2,4,3,1,6,4740,6575,2990,0,1200,1800,600,1200,893,1848,1538,11641,0,0,1,3999],"2025-06-29":[0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,3219,217,0,0,0,0],"2025-06-30":[1,0,0,0,2,5,0,0,4,3,1,4,2,4,2,0,6340,6840,0,0,1200,1900,600,1625,3455,2049,475,3,80779,0,0],"2025-07-01":[0,1,1,0,4,5,0,0,3,2,1,0,4,6,3,0,10810,5700,0,0,2300,1200,600,0,2419,7600,9292,0,0,0,0],"2025-07-02":[1,0,0,2,0,0,1,1,0,0,1,4,0,5,4,1790,0,0,910,600,0,0,600,9128,0,6080,10993,0,0,0,0],"2025-07-03":[0,0,1,0,0,0,0,1,1,0,3,2,0,1,6,0,0,0,0,600,600,0,1800,7819,0,6,17114,3,70000,0,0],"2025-07-04":[0,0,0,0,0,2,4,0,1,0,2,0,2,4,4,0,0,2290,3250,0,600,0,1300,0,911,1225,442,0,0,0,0],"2025-07-05":[1,0,0,0,4,3,0,2,1,2,1,0,2,3,2,0,5755,9070,0,1200,600,1200,600,0,1674,3074,808,2,60426,0,0],"2025-07-06":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,342,0,0,0,0],"2025-07-07":[1,0,1,0,0,1,3,2,0,1,4,4,3,7,4,0,0,910,3130,1600,0,600,2400,4246,2244,1878,13432,1,21668,0,0],"2025-07-08":[0,0,0,0,2,4,0,1,0,4,0,0,0,3,2,0,4240,5980,0,600,0,2850,0,0,0,5433,1887,1,4700,0,0],"2025-07-09":[0,0,0,4,0,8,4,3,0,5,2,2,1,2,0,6080,0,8360,3050,1900,0,3400,1400,2444,-302,449,0,0,0,0,0],"2025-07-10":[1,0,0,4,2,0,4,1,0,1,2,4,0,0,2,6710,4240,0,5880,600,0,700,1900,1307,0,0,1643,1,10000,0,0],"2025-07-11":[1,1,0,2,0,0,0,0,1,0,2,0,2,0,0,1770,0,0,0,0,600,0,1200,0,449,0,0,0,0,0,0],"2025-07-12":[1,0,0,4,0,0,0,2,2,1,4,6,3,4,2,7230,0,0,0,1200,1200,600,2400,1815,2037,2370,2503,0,0,3,23997],"2025-07-13":[0,0,0,0,0,1,0,0,0,0,0,2,2,0,0,0,0,910,0,0,0,0,0,1259,335,0,0,0,0,0,0],"2025-07-14":[1,0,1,2,0,0,0,0,0,1,0,6,0,4,0,1020,0,0,0,0,0,700,0,8895,0,1340,0,2,110000,1,7999],"2025-07-15":[0,0,0,0,4,5,4,1,1,2,1,1,2,2,3,0,7820,6890,2700,1000,600,1400,600,106,1538,985,185,3,120383,0,0],"2025-07-16":[1,0,2,4,4,1,0,0,3,1,0,6,2,0,0,3580,5640,4010,0,0,2050,600,0,3474,5375,0,0,2,9880,0,0],"2025-07-17":[1,1,0,1,0,4,0,2,1,0,4,4,0,13,11,1790,0,9865,0,1300,600,0,2400,6384,0,11311,31012,5,281609,0,0],"2025-07-18":[0,0,0,2,0,6,0,2,0,2,1,4,0,2,1,1790,0,9140,0,1300,0,1200,600,2671,0,6294,141,0,0,0,0],"2025-07-19":[2,0,0,2,2,2,0,0,3,1,4,0,0,4,6,1790,3900,1460,0,0,1700,600,2650,0,0,2622,12082,1,15000,0,0],"2025-07-20":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,37,1516,0,0,0,0],"2025-07-21":[1,0,0,0,0,5,0,0,0,2,3,1,0,4,3,0,0,7660,0,0,0,1200,1850,2981,0,630,323,0,0,0,0],"2025-07-22":[2,0,1,4,4,5,0,0,2,0,0,3,1,3,0,7490,10600,8980,0,0,1300,0,0,9231,30,3610,0,2,19000,1,7999],"2025-07-23":[0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,1120,1108,0,0,0,2,25000,0,0],"2025-07-24":[0,0,0,0,0,0,0,0,0,0,1,0,0,2,1,0,0,0,0,0,0,0,600,0,0,1332,61,1,9594,0,0],"2025-07-25":[0,0,0,3,0,0,0,2,2,0,6,0,1,4,0,3450,0,0,0,0,1350,0,2800,0,317,94,0,2,28134,2,15289],"2025-07-26":[2,0,0,1,0,2,0,0,4,2,2,2,4,5,1,1790,0,2410,0,0,2400,1300,1400,3677,3741,2691,55,0,0,1,7999],"2025-07-27":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,615,0,0,0,0,0,0,0],"2025-07-28":[2,0,1,5,2,2,2,1,1,0,1,3,0,2,3,5290,6910,3900,1290,700,700,0,600,174,0,0,3199,1,9913,0,0],"2025-07-29":[1,0,1,1,5,2,0,0,0,1,2,2,0,0,4,1790,6380,2990,0,0,0,700,1250,1636,0,0,3584,0,0,0,0],"2025-07-30":[0,0,0,0,0,2,0,0,0,0,0,0,2,1,0,0,0,1790,0,0,0,0,0,0,44,136,0,0,0,0,0],"2025-07-31":[0,0,0,2,0,4,0,0,2,1,0,2,0,0,0,780,0,3490,0,0,1350,600,0,655,0,0,0,0,0,2,11998],"2025-08-01":[0,0,0,0,0,0,0,0,0,1,0,1,0,2,0,0,0,0,0,0,0,600,0,127,0,2043,0,1,14295,0,0],"2025-08-02":[0,1,0,2,2,2,4,2,4,4,1,4,3,4,5,3580,4490,1460,4390,1400,2400,2600,800,4571,147,2191,12114,1,90000,1,7999],"2025-08-03":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,426,0,0,0,0],"2025-08-04":[1,0,0,4,0,8,2,2,1,6,8,10,1,11,10,8970,0,14440,500,1200,700,4300,5400,4614,31,4307,20884,1,7000,1,3999],"2025-08-05":[0,1,0,0,4,4,2,0,3,6,1,0,0,4,4,0,2870,5190,2410,0,2050,4800,600,0,0,515,10409,0,0,0,0],"2025-08-06":[0,1,0,0,0,2,5,0,2,0,4,0,2,2,0,0,0,8460,2970,0,1300,0,1550,0,368,421,0,0,0,0,0],"2025-08-07":[0,1,0,2,3,0,4,2,0,2,1,1,2,3,4,1790,6265,0,7900,1300,0,1250,600,127,1747,769,5824,0,0,0,0],"2025-08-08":[0,0,0,2,2,0,0,1,4,0,1,0,6,0,1,1790,5965,0,0,700,2500,0,700,0,9071,0,-420,1,1547,0,0],"2025-08-09":[0,0,0,2,4,0,4,1,5,1,5,4,5,0,4,1790,8740,0,5050,600,3400,800,3200,1188,3478,0,10119,0,0,0,0],"2025-08-10":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,240,0,0,0,0,0],"2025-08-11":[1,1,0,0,0,0,0,0,0,2,1,2,2,1,4,0,0,0,0,0,0,1200,600,469,663,2400,5314,0,0,0,0],"2025-08-12":[0,0,1,3,0,2,2,0,2,0,7,0,0,2,4,1790,0,2990,2200,0,1200,0,4700,0,0,163,9320,0,0,0,0],"2025-08-13":[1,0,0,8,2,2,0,5,2,1,5,6,7,0,6,5880,4490,1460,0,3700,1300,600,3600,4290,3044,0,1571,2,220000,2,15998],"2025-08-14":[0,0,0,0,0,1,2,0,0,2,1,0,0,5,4,0,0,1650,2390,0,0,1250,600,0,0,4254,2192,2,87197,0,0],"2025-08-15":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,561,977,0,0,0,0],"2025-08-16":[1,0,1,1,4,2,6,0,1,2,3,8,0,0,0,780,2250,1460,7850,0,600,1200,1900,9683,0,0,0,1,3013,1,3999],"2025-08-18":[2,0,0,6,6,0,0,0,1,2,3,4,0,1,0,10100,8610,0,0,0,700,750,1800,8038,0,31,0,0,0,2,15998],"2025-08-19":[0,0,0,0,4,5,0,1,2,7,3,2,2,3,6,0,10175,10470,0,600,1600,4450,2400,2688,712,9265,10180,0,0,0,0],"2025-08-20":[0,0,0,0,0,2,0,1,0,0,0,2,2,2,0,0,0,2990,0,700,0,0,0,210,634,712,0,1,98000,0,0],"2025-08-21":[1,0,0,0,0,0,0,0,1,0,1,0,0,0,5,0,0,0,0,0,600,0,600,0,0,0,1337,1,20000,1,7999],"2025-08-22":[0,1,0,0,1,2,0,0,0,0,1,0,1,4,1,0,5755,1650,0,0,0,0,600,0,24,2676,1322,0,0,0,0],"2025-08-23":[0,0,0,0,0,2,0,1,4,3,3,2,6,7,3,0,0,1460,0,600,2500,1800,1800,469,2441,4264,4149,0,0,1,7999],"2025-08-24":[0,0,0,0,0,0,0,0,0,0,2,0,0,0,3,0,0,0,0,0,0,0,1500,0,0,0,10756,0,0,0,0],"2025-08-25":[2,0,0,1,1,6,0,1,3,0,5,2,4,1,7,3270,790,4820,0,600,2000,0,3000,1688,1090,106,28558,2,69456,0,0],"2025-08-26":[1,0,0,2,2,0,4,0,1,1,4,2,2,3,6,3960,4490,0,2840,0,700,600,2950,910,3137,1538,1099,0,0,0,0],"2025-08-28":[0,1,0,0,2,2,1,0,2,4,0,0,4,2,0,0,2990,4505,860,0,1300,2500,0,0,7728,1857,0,1,44478,0,0],"2025-08-29":[0,0,0,0,0,4,0,0,0,1,0,0,0,1,1,0,0,6110,0,0,0,600,0,0,0,31,770,1,10000,0,0],"2025-08-30":[2,0,2,5,2,5,1,1,2,4,4,8,0,6,6,7180,5260,4300,500,700,1300,1200,2400,4689,0,2051,9536,0,0,1,3999],"2025-08-31":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,938,0,0,0,0],"2025-09-01":[2,0,0,2,2,4,0,1,2,2,0,2,0,0,1,1790,4240,6480,0,700,1200,1700,0,714,0,0,845,3,27596,1,7999],"2025-09-02":[0,0,0,0,4,1,2,0,0,3,2,0,4,1,2,0,5950,6910,1790,0,0,1900,1250,0,4545,438,2688,0,0,0,0],"2025-09-03":[0,0,0,0,4,0,2,0,3,0,2,0,3,1,4,0,7545,0,600,0,1900,0,1600,0,2038,230,328,2,58806,0,0],"2025-09-04":[0,0,0,0,0,2,0,0,1,2,2,2,1,2,2,0,0,1460,0,0,600,1200,1200,1304,31,2560,9222,0,0,0,0],"2025-09-05":[0,0,0,0,2,2,3,0,1,0,3,0,5,2,5,0,2380,2200,2480,0,700,0,1900,0,8592,2593,3973,0,0,0,0],"2025-09-06":[2,0,0,0,7,0,0,2,5,0,0,2,8,1,4,0,4670,0,0,1200,3500,0,0,457,5608,1865,9707,0,0,0,0],"2025-09-07":[0,0,0,0,0,1,0,0,0,0,0,0,0,4,0,0,0,980,0,0,0,0,0,0,0,3575,0,0,0,0,0],"2025-09-08":[0,0,0,4,2,6,2,2,1,1,4,3,4,0,1,6040,1460,3390,11390,1600,600,600,2600,646,4326,0,83,0,0,1,7999],"2025-09-09":[0,0,0,0,2,4,0,0,1,1,0,2,0,2,1,0,1460,5380,0,0,600,700,0,5497,0,2666,1276,4,97906,0,0],"2025-09-10":[4,1,0,0,3,2,0,0,3,1,0,0,2,0,0,0,6030,790,0,0,1900,700,0,0,4571,0,0,1,10000,0,0],"2025-09-11":[1,0,0,2,0,0,4,0,0,2,3,2,4,8,3,790,0,0,5190,0,0,2000,1950,1598,1851,1339,9222,0,0,0,0],"2025-09-12":[1,1,0,3,4,2,0,1,3,1,4,4,4,9,2,7400,6282,1460,0,700,2300,600,2600,2616,513,2983,928,0,0,0,0],"2025-09-13":[3,0,1,1,0,2,2,0,3,4,4,0,4,0,6,1360,0,2990,910,0,1700,5050,2400,0,597,0,23758,0,0,0,0],"2025-09-14":[0,0,0,2,0,0,0,0,0,0,0,2,0,1,0,4790,0,0,0,0,0,0,0,2132,0,143,0,0,0,0,0],"2025-09-15":[0,0,0,2,2,2,0,1,1,0,0,1,2,0,0,230,790,2990,0,600,600,0,0,58,3137,0,0,1,38460,0,0],"2025-09-16":[1,0,0,2,4,0,0,0,0,0,1,0,3,2,2,2475,8490,0,0,0,0,0,600,0,3019,2272,750,0,0,0,0],"2025-09-17":[0,1,0,2,0,2,0,0,0,1,2,0,0,1,1,1790,0,1460,0,0,0,600,1400,0,0,239,164,0,0,0,0],"2025-09-18":[0,0,0,0,6,2,2,0,1,2,5,0,0,4,8,0,7755,2420,1790,0,600,1600,3000,0,0,2412,21439,0,0,0,0],"2025-09-19":[0,0,0,1,1,2,2,0,1,1,3,0,4,0,6,1790,10750,4505,2850,0,600,700,1800,0,2370,0,12019,0,0,0,0],"2025-09-20":[2,0,0,2,2,2,2,1,6,2,4,2,4,2,2,3000,4490,2990,1790,600,3800,1200,2400,9950,8720,1749,2692,1,10000,0,0],"2025-09-21":[0,0,0,0,0,1,0,0,0,0,0,0,2,1,0,0,0,1080,0,0,0,0,0,0,2606,66,0,0,0,0,0],"2025-09-22":[1,0,0,0,3,2,1,0,3,1,0,0,0,0,5,0,5980,2990,2390,0,1300,1000,0,0,0,0,994,0,0,0,0],"2025-09-23":[0,0,0,2,0,0,5,0,0,0,0,0,3,0,0,5130,0,0,7610,0,0,0,0,0,990,0,0,0,0,1,3999],"2025-09-24":[0,0,0,0,4,0,0,1,2,1,2,2,1,2,2,0,4010,0,0,600,1300,500,1300,2051,30,1277,5313,0,0,0,0],"2025-09-25":[0,1,0,0,2,0,0,0,1,0,3,0,2,3,6,0,1790,0,0,0,700,0,1800,0,4914,9740,19565,0,0,0,0],"2025-09-26":[1,0,0,0,0,0,1,0,0,0,0,2,0,0,0,0,0,0,2087,0,0,0,0,1635,0,0,0,0,0,0,0],"2025-09-27":[1,1,0,0,2,4,2,0,1,2,4,0,0,2,4,0,5965,9940,910,0,700,1700,2450,0,0,1045,4020,0,0,0,0],"2025-09-28":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,650,0,0,0,0,0,0,0,0],"2025-09-29":[0,0,0,0,4,7,1,0,4,2,2,0,0,2,3,0,7230,11390,1590,0,2500,1300,1400,0,0,1400,1692,0,0,0,0],"2025-09-30":[0,0,0,0,0,0,2,0,0,2,2,0,0,0,0,0,0,0,4200,0,0,1300,3110,0,0,0,0,0,0,0,0],"2025-10-01":[1,0,0,2,0,2,0,1,0,2,0,2,0,3,10,3270,0,1020,0,600,0,1200,0,298,0,343,9190,0,0,0,0],"2025-10-02":[0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,3960,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-10-03":[0,0,0,0,0,0,0,0,1,0,2,0,2,2,4,0,0,0,0,0,700,0,1400,0,2152,150,2196,0,0,0,0],"2025-10-04":[2,0,0,5,0,2,0,0,0,3,1,2,0,6,2,3650,0,2420,0,0,0,1360,600,1223,0,3417,2007,1,6088,1,3999],"2025-10-06":[0,2,1,0,0,2,0,1,2,2,3,3,3,0,4,0,0,1460,0,600,1200,1200,1800,2318,1195,0,7813,1,8741,0,0],"2025-10-07":[1,0,0,0,0,3,0,0,1,3,3,0,3,0,6,0,0,4450,0,0,600,2300,2050,0,2230,0,1453,0,0,0,0],"2025-10-08":[0,0,0,0,2,0,0,0,1,1,6,0,0,0,5,0,2010,0,0,0,700,600,4250,0,0,0,20779,2,43590,0,0],"2025-10-09":[1,0,1,0,4,0,2,0,4,1,3,0,6,2,2,0,1095,0,1790,0,3200,700,2610,0,2704,4570,9226,1,30139,0,0],"2025-10-10":[0,0,0,0,7,3,0,0,2,1,2,0,2,7,0,0,10325,5400,0,0,1200,600,1300,0,888,2828,0,0,0,0,0],"2025-10-11":[0,0,1,2,6,2,3,0,7,2,8,0,9,1,12,3270,9425,2990,660,0,4700,1500,4600,0,6075,326,11706,0,0,0,0],"2025-10-12":[0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,2706,0,0,0,0,0],"2025-10-13":[1,0,1,1,2,0,2,0,3,0,1,2,3,0,2,3960,2990,0,2110,0,2000,0,600,2007,1862,0,96,3,54439,0,0],"2025-10-14":[0,0,0,0,0,2,3,0,1,0,1,0,0,3,0,0,0,910,10780,0,600,0,600,0,0,6282,0,0,0,0,0],"2025-10-15":[1,0,0,0,2,3,0,0,1,2,3,0,8,2,11,0,5650,2990,0,0,700,1200,1800,0,4064,968,12220,1,30060,0,0],"2025-10-16":[0,0,0,0,2,2,0,0,1,0,3,0,4,1,3,0,1460,1790,0,0,500,0,2400,0,769,175,1237,2,17093,0,0],"2025-10-17":[0,0,0,0,0,2,2,0,0,4,2,0,1,0,2,0,0,2990,700,0,0,3610,1300,0,30,0,434,0,0,0,0],"2025-10-18":[0,1,1,0,2,5,2,0,3,3,2,0,6,5,7,0,1020,7820,1790,0,1900,1900,1200,0,10363,1575,16666,0,0,0,0],"2025-10-19":[0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,229,0,0,0,0,0,0],"2025-10-21":[2,0,0,3,0,0,3,0,2,0,0,0,0,0,0,7230,0,0,2410,0,1700,0,0,0,0,0,0,0,0,0,0],"2025-10-22":[0,0,1,0,3,11,3,0,1,6,6,0,6,4,12,0,4240,13865,4140,0,600,3100,3850,0,4796,0,20225,0,0,0,0],"2025-10-23":[0,0,0,0,0,0,0,0,1,0,3,0,0,2,4,0,0,0,0,0,600,0,1800,0,0,694,10774,0,0,0,0],"2025-10-24":[0,0,0,2,2,2,0,0,1,2,0,0,3,4,2,1790,3270,2990,0,0,600,1200,0,0,3334,782,635,0,0,0,0],"2025-10-25":[0,1,0,4,0,2,2,2,0,6,8,2,0,11,17,0,0,2420,9120,1200,0,3200,4900,2499,0,3976,38147,1,6745,0,0],"2025-10-26":[2,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,921,0,0,0,0,0],"2025-10-27":[0,0,0,2,0,1,3,1,3,1,6,2,4,0,5,1790,0,2350,7815,600,1900,600,1200,5542,870,0,12052,1,30050,0,0],"2025-10-28":[0,0,0,1,4,2,0,1,4,1,0,0,2,1,0,1790,9135,2990,0,600,2500,600,0,0,313,195,0,1,12592,0,0],"2025-10-29":[0,1,0,2,4,0,2,0,1,0,4,0,3,0,5,4240,4540,0,1790,0,700,0,3100,0,1186,0,12395,0,0,0,0],"2025-10-30":[0,0,1,0,4,0,0,0,3,1,0,0,6,2,0,0,8955,0,0,0,2100,600,0,0,8729,1903,0,0,0,0,0],"2025-10-31":[1,0,0,0,0,0,0,0,1,2,0,0,0,1,0,0,0,0,0,0,600,1350,0,0,0,368,0,0,0,0,0],"2025-11-01":[1,0,0,0,4,0,2,0,5,1,3,0,7,0,3,0,6440,0,1790,0,3100,600,2200,0,5292,0,2765,0,0,0,0],"2025-11-02":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,0,0,0,0,750,0,0,0,2499,0,0,0,0],"2025-11-03":[0,0,0,0,0,9,2,0,1,4,2,0,0,9,0,0,0,12100,4070,0,790,3310,1200,0,0,5740,0,1,588,0,0],"2025-11-04":[0,0,0,0,4,2,2,0,1,2,1,0,1,1,10,0,260,1460,2060,0,700,1300,650,0,2503,184,5983,1,17093,0,0],"2025-11-05":[0,0,0,0,4,4,0,0,2,2,0,0,1,3,0,0,7230,2410,0,0,1200,1200,0,0,299,1538,0,0,0,0,0],"2025-11-06":[0,1,0,0,7,6,0,0,3,4,0,0,9,7,1,0,10720,5705,0,0,2000,3200,0,0,5786,5126,352,0,0,0,0],"2025-11-07":[0,0,0,0,2,6,0,0,2,5,2,0,3,7,2,0,3270,1720,0,0,1350,3000,1600,0,173,4469,311,2,14019,0,0],"2025-11-08":[2,0,0,0,5,8,0,0,3,3,5,0,5,6,4,0,6590,3900,0,0,2100,1900,3650,0,4464,3590,3934,0,0,0,0],"2025-11-10":[2,0,0,4,5,4,0,1,6,4,5,1,6,6,2,7230,8970,4400,0,1000,5160,2400,2900,294,3462,1990,9226,1,40075,0,0],"2025-11-11":[0,0,0,0,0,0,0,1,0,0,2,0,0,4,2,0,0,0,0,750,0,0,1300,0,0,2276,9218,2,50802,0,0],"2025-11-12":[0,0,0,0,0,3,0,0,0,3,1,0,0,6,2,0,0,7000,0,0,0,1900,600,0,0,4424,9226,0,0,0,0],"2025-11-13":[1,0,0,0,0,0,0,0,1,1,2,0,2,0,3,0,0,0,0,0,1000,600,1200,0,5116,0,458,1,51699,0,0],"2025-11-14":[1,1,0,0,0,8,0,0,0,6,4,0,0,3,1,0,0,13980,0,0,0,2400,2450,0,0,2859,99,0,0,0,0],"2025-11-15":[0,0,0,2,1,8,4,0,1,3,3,3,4,5,4,3270,5755,15510,2590,0,700,2600,2100,3685,1620,13307,3026,0,0,0,0],"2025-11-16":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,414,1,3686,0,0],"2025-11-17":[0,0,0,0,0,4,0,0,0,4,1,0,0,7,9,0,0,2050,0,0,0,2450,800,0,0,4031,15765,2,20647,0,0],"2025-11-18":[0,0,0,0,0,4,0,0,0,1,3,0,0,0,4,0,0,4505,0,0,0,600,1850,0,0,0,12652,0,0,0,0],"2025-11-19":[0,0,0,0,2,2,2,1,1,2,2,2,4,4,0,0,2990,2990,2390,700,1000,1300,1200,2839,8962,1990,0,1,7567,0,0],"2025-11-20":[1,0,0,0,2,4,0,0,1,3,2,0,2,4,4,0,1490,4450,0,0,600,2000,1600,0,6696,3516,8842,0,0,0,0],"2025-11-21":[0,0,0,0,2,0,0,1,1,2,5,2,4,2,10,0,2060,0,0,700,600,1200,3300,1813,6006,1171,40693,0,0,0,0],"2025-11-22":[3,0,0,0,0,6,0,0,1,4,2,0,0,4,2,0,0,15975,0,0,700,2750,1200,0,0,4859,3264,1,637,0,0],"2025-11-23":[0,0,0,0,0,2,0,0,0,0,0,0,0,1,6,0,0,910,0,0,0,0,0,0,0,31,1025,0,0,0,0],"2025-11-24":[1,0,0,0,3,7,0,0,2,4,0,0,1,5,6,0,3520,7200,0,0,1200,2400,0,0,781,1906,8401,1,41820,0,0],"2025-11-25":[0,0,0,0,4,0,0,0,0,0,0,0,0,2,2,0,2440,0,0,0,0,0,0,0,0,420,9218,0,0,0,0],"2025-11-26":[0,1,0,0,0,5,2,0,0,3,0,0,6,2,2,0,0,12505,2330,0,0,1300,0,0,4182,123,225,1,1884,0,0],"2025-11-27":[0,1,0,0,0,6,2,0,1,4,2,0,1,6,6,0,0,7880,2060,0,600,2600,1200,0,108,2981,1891,1,4396,0,0],"2025-11-28":[0,0,0,0,0,0,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,750,0,0,2333,0,1,2196,0,0],"2025-11-29":[1,0,0,0,2,13,6,0,1,5,11,0,4,3,14,0,4240,20390,3960,0,600,3700,9400,0,2800,1949,26439,1,8744,0,0],"2025-12-01":[0,0,0,2,0,6,0,0,0,5,5,0,0,3,9,3270,0,6915,0,0,0,3400,3200,0,0,876,9998,2,57524,0,0],"2025-12-02":[0,0,0,0,4,4,0,1,5,1,1,2,2,2,0,0,2370,8285,0,600,3800,1200,600,1066,1993,1410,0,2,106241,0,0],"2025-12-03":[0,1,0,0,1,2,2,0,2,2,0,0,3,4,8,0,4240,1790,3010,0,1300,1600,0,0,1387,1769,12536,0,0,0,0],"2025-12-04":[0,0,0,0,0,1,0,1,0,1,1,0,1,3,1,0,0,910,0,600,0,700,600,0,259,6607,572,0,0,0,0],"2025-12-05":[1,0,0,2,2,2,2,1,2,6,6,2,0,3,5,7230,21230,2990,1460,600,1400,3900,4200,426,0,1393,4021,0,0,0,0],"2025-12-06":[1,0,1,2,0,4,2,0,0,6,4,2,0,1,2,1790,0,7040,910,0,0,3700,2400,2276,0,420,357,0,0,0,0],"2025-12-07":[0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,420,511,1174,0,1,3730,0,0],"2025-12-08":[1,0,1,0,4,4,2,0,0,2,2,4,0,4,5,0,5700,5980,980,0,0,1200,1350,4956,0,560,1267,1,1807,0,0],"2025-12-09":[0,0,0,0,2,0,0,0,1,0,1,0,1,1,2,0,2990,0,0,0,600,0,750,0,30,1536,551,0,0,0,0],"2025-12-10":[1,1,0,0,0,6,0,0,2,1,2,0,0,4,4,0,0,4640,0,0,1200,850,1300,0,0,1991,9769,0,0,0,0],"2025-12-11":[0,0,0,0,0,2,6,0,0,1,2,0,0,4,4,0,0,550,4780,0,0,600,1450,0,0,2621,9726,0,0,0,0],"2025-12-12":[1,0,0,0,0,2,0,0,1,4,3,0,2,2,6,0,0,1460,0,0,600,2400,2450,0,3429,1885,10177,0,0,0,0],"2025-12-13":[0,1,1,0,4,5,0,0,2,7,2,0,5,13,6,0,6340,7405,0,0,1300,3450,1200,0,9515,9467,10363,0,0,0,0],"2025-12-14":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,148,0,0,5121,0,0,0,0],"2025-12-15":[2,0,0,0,0,3,2,0,0,3,2,0,0,2,4,0,0,2700,490,0,0,1900,1250,0,0,313,4276,4,149443,0,0],"2025-12-16":[0,0,0,0,0,0,0,0,0,0,2,2,0,1,5,0,0,0,0,0,0,0,1200,825,0,506,974,1,1929,0,0],"2025-12-17":[0,2,0,2,2,6,0,1,1,3,0,4,0,5,0,3270,1460,4505,0,700,1000,2100,0,3083,0,3511,0,1,21436,0,0],"2025-12-18":[0,0,0,0,0,10,0,1,0,4,0,0,0,9,0,0,0,13865,0,600,0,2700,0,0,0,6030,0,1,14928,0,0],"2025-12-19":[0,0,0,0,2,14,0,1,2,4,5,2,0,3,21,0,2220,16055,0,600,1250,2400,3800,5411,0,4876,34714,0,0,0,0],"2025-12-20":[0,1,0,2,0,5,0,1,0,4,6,0,0,2,7,4290,0,7990,0,700,0,2600,3900,0,0,714,5383,3,101797,0,0],"2025-12-21":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2103,0,1,1330,0,0],"2025-12-22":[0,0,1,0,0,4,4,2,3,2,6,0,0,4,8,0,0,2370,2170,1200,2200,1200,4000,0,0,3076,3620,3,141109,0,0],"2025-12-23":[0,0,0,0,0,6,0,0,0,3,1,0,0,5,0,0,0,7150,0,0,0,1900,600,0,0,5916,0,1,2790,0,0],"2025-12-24":[0,0,1,0,0,14,0,0,0,1,2,0,0,1,3,0,0,7970,0,0,0,600,1100,0,0,395,3157,2,51601,0,0],"2025-12-25":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,1834,0,0,0,0,0],"2025-12-26":[0,0,0,0,2,2,0,0,1,2,3,0,3,7,5,0,2990,2990,0,0,600,1200,1800,0,1157,3397,3848,1,10000,0,0],"2025-12-27":[0,0,0,0,0,4,4,0,0,1,5,0,0,8,4,0,0,3870,3980,0,0,1300,2650,0,0,13549,3417,0,0,0,0],"2025-12-28":[0,0,0,0,0,2,0,0,0,0,0,0,0,2,0,0,0,1515,0,0,0,0,0,0,0,1958,0,0,0,0,0],"2025-12-29":[0,0,0,0,0,4,4,0,0,2,4,0,0,2,1,0,0,11745,9160,0,0,1300,1100,0,0,465,728,3,61144,0,0],"2025-12-30":[0,0,0,0,0,6,2,0,1,3,1,2,0,0,0,0,0,2750,-2730,0,700,2600,600,843,0,0,0,0,0,0,0],"2025-12-31":[0,1,0,0,0,2,4,0,0,1,4,0,0,2,5,0,0,2990,6280,0,0,800,2900,0,0,2625,3763,0,0,0,0],"2026-01-01":[0,0,1,0,4,0,0,0,1,2,1,0,4,0,2,0,8785,0,0,0,600,1300,600,0,6667,0,559,1,11500,0,0],"2026-01-02":[0,0,0,0,8,2,2,0,3,2,2,0,2,4,4,0,7230,4490,4120,0,1900,1200,1350,0,4769,2998,3580,0,0,0,0],"2026-01-03":[0,0,0,0,4,9,0,0,3,6,1,0,2,5,2,0,2825,6765,0,0,1900,3050,600,0,7759,2343,918,0,0,0,0],"2026-01-04":[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,1990,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2026-01-05":[0,0,0,0,2,8,0,0,2,3,6,2,3,5,5,0,4240,13275,0,0,1300,1700,3650,595,2539,7118,10315,0,0,0,0],"2026-01-06":[0,0,0,0,0,3,0,0,0,0,2,0,0,0,2,0,0,3250,0,0,0,0,1300,0,0,0,9222,0,0,0,0],"2026-01-07":[0,0,0,0,2,4,0,0,2,2,2,0,3,2,1,0,4240,8954,0,0,1200,1750,1200,0,4018,1156,62,1,3448,0,0],"2026-01-08":[0,1,2,0,4,0,0,1,2,1,0,0,1,1,0,0,6340,0,0,600,1200,600,0,0,201,272,0,0,0,0,0],"2026-01-09":[0,0,0,0,0,6,4,0,0,3,2,0,0,2,2,0,0,4690,3560,0,0,1800,1200,0,0,177,742,0,0,0,0],"2026-01-10":[0,0,0,0,2,9,0,1,1,11,5,0,0,15,8,0,1460,11630,0,600,600,7750,3800,0,0,11927,23494,0,0,0,0],"2026-01-11":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,981,11,0,0,0,0],"2026-01-12":[1,1,0,0,0,2,0,0,3,1,5,0,3,7,7,0,0,2500,0,0,2100,750,3000,0,3384,2167,5890,4,17214,0,0],"2026-01-13":[0,0,0,0,0,0,2,0,0,0,0,2,0,5,3,0,0,0,1690,0,0,0,0,645,0,3562,10056,4,135670,0,0],"2026-01-14":[0,0,0,0,0,6,2,0,0,1,2,0,0,6,3,0,0,4180,5190,0,0,600,1600,0,0,3006,378,2,70972,0,0],"2026-01-15":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,245,0,0,0,0],"2026-01-16":[0,0,0,0,0,0,2,0,0,2,4,0,0,2,3,0,0,0,1990,0,0,1350,2550,0,0,2688,2078,0,0,0,0],"2026-01-17":[0,0,0,0,3,20,2,0,5,7,5,0,1,15,7,0,11750,15530,5450,0,3300,4850,3900,0,420,19254,20085,1,30472,0,0],"2026-01-19":[0,0,0,0,0,3,4,0,0,6,6,0,6,3,10,0,0,6060,6500,0,0,3800,3700,0,1580,2179,14798,0,0,0,0],"2026-01-20":[0,0,1,0,2,2,0,1,1,2,2,0,0,2,0,0,1985,6005,0,600,600,1550,1250,0,0,889,0,0,0,0,0],"2026-01-21":[1,0,0,0,2,0,1,0,2,1,2,0,2,2,4,0,4240,0,790,0,1300,600,1250,0,2499,1517,3224,0,0,0,0],"2026-01-22":[1,0,0,0,0,12,0,0,0,1,1,0,2,3,2,0,0,4700,0,0,0,600,1300,0,1590,5700,2629,0,0,0,0],"2026-01-23":[0,0,0,0,6,5,2,0,4,3,1,0,2,4,0,0,6680,6210,1460,0,3000,1900,600,0,6220,2547,0,0,0,0,0],"2026-01-24":[0,1,0,0,0,11,0,0,0,5,7,0,1,3,10,0,0,19100,0,0,0,3500,5600,0,50,1748,20909,3,4894,0,0],"2026-01-25":[0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,1288,1826,0,0,0,0],"2026-01-26":[0,0,0,0,0,0,0,0,0,0,1,0,1,1,2,0,0,0,0,0,0,0,600,0,463,1031,2144,0,0,0,0],"2026-01-27":[1,0,1,0,0,4,5,0,0,3,3,0,0,12,9,0,0,7230,7250,0,0,1900,2550,0,0,11763,24270,6,78183,0,0],"2026-01-28":[0,0,1,0,2,4,1,0,1,1,4,0,0,0,7,0,4240,7475,1990,0,600,700,2400,0,0,0,4654,2,113690,0,0],"2026-01-29":[2,1,0,0,0,4,0,0,0,1,2,0,0,3,2,0,0,6130,0,0,0,600,1200,0,0,2189,2499,0,0,0,0],"2026-01-30":[1,0,0,0,0,3,6,0,0,1,0,0,2,3,0,0,0,3130,4000,0,0,750,0,0,3571,674,0,2,5755,0,0],"2026-01-31":[2,0,0,0,2,3,2,0,1,8,7,0,0,1,6,0,4240,5980,2990,0,600,5400,4400,0,0,572,12328,6,95902,0,0],"2026-02-01":[0,0,0,5,0,0,0,0,0,0,0,0,0,0,2,5790,0,0,0,0,0,0,0,0,0,0,2000,2,4814,0,0],"2026-02-02":[0,0,0,2,0,17,0,1,0,4,2,1,0,3,7,1790,0,13640,0,600,0,1900,1900,199,0,721,18616,6,193292,0,0],"2026-02-03":[0,0,0,0,2,5,2,0,1,2,4,0,0,1,4,0,3030,5920,550,0,800,1600,2800,0,0,213,11695,1,100000,0,0],"2026-02-04":[0,0,0,0,4,2,0,0,2,1,3,0,4,0,5,0,4870,1790,0,0,1400,700,1800,0,1168,0,3688,0,0,0,0],"2026-02-05":[0,0,0,0,0,2,0,1,0,4,0,0,1,10,1,0,0,5965,0,600,0,2900,0,0,351,4652,119,0,0,0,0],"2026-02-06":[0,1,0,0,0,9,1,0,1,2,0,0,2,0,0,0,0,3500,910,0,600,1950,0,0,961,0,0,8,270409,0,0],"2026-02-07":[0,1,0,2,0,2,5,2,0,4,6,0,3,2,8,3270,0,1140,2910,1350,0,2900,3550,0,2962,1445,9417,2,13282,0,0],"2026-02-09":[0,0,0,0,4,8,2,0,1,5,1,1,0,3,1,0,8750,11580,910,0,700,3500,600,184,0,5858,100,1,1905,0,0],"2026-02-10":[0,0,0,0,0,1,2,0,1,0,0,0,1,0,0,0,0,1460,2500,0,700,0,0,0,933,0,0,0,0,0,0],"2026-02-11":[0,0,0,0,0,4,4,0,0,0,4,0,6,0,4,0,0,4280,3580,0,0,0,2700,0,9064,0,2630,1,9999,0,0],"2026-02-12":[1,0,0,0,2,3,2,0,1,3,4,0,0,7,9,0,4240,4490,1790,0,600,4200,2450,0,0,11136,20510,1,3022,0,0],"2026-02-13":[0,0,0,0,3,0,4,0,2,2,5,0,0,1,2,0,5755,0,2540,0,1300,0,4550,0,0,262,9178,1,10000,0,0],"2026-02-14":[0,0,1,0,4,2,7,1,1,4,8,2,0,2,14,0,1405,1500,8110,600,1000,2500,6200,1177,0,92,35323,0,0,0,0],"2026-02-15":[0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,1207,0,0,0,0,0,0],"2026-02-16":[1,1,0,0,0,8,2,0,2,3,3,0,0,2,4,0,0,12090,-1460,0,1200,1900,1900,0,0,1690,4400,5,120948,0,0],"2026-02-17":[0,1,0,2,0,2,0,0,1,4,2,0,0,5,4,1790,0,2410,0,0,600,1200,1200,0,0,1706,4638,2,60097,0,0],"2026-02-18":[0,0,0,0,2,3,0,1,0,3,1,2,0,3,0,0,3000,3900,0,600,0,1800,600,488,0,746,0,1,150000,0,0],"2026-02-19":[1,0,0,0,0,2,6,1,1,1,2,0,4,0,9,0,0,1460,4470,600,600,600,1800,0,1267,0,13367,2,19064,0,0],"2026-02-20":[0,0,0,0,4,0,5,1,2,0,1,0,4,1,6,0,930,0,6160,750,1250,0,600,0,1573,535,11473,0,0,0,0],"2026-02-21":[0,0,0,2,0,4,0,1,0,1,10,0,0,4,21,1770,0,4450,0,600,0,600,6600,0,0,2592,27974,1,61672,0,0],"2026-02-22":[0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,600,0,0,678,0,1,1949,0,0],"2026-02-23":[0,0,0,4,3,2,4,1,0,3,2,0,1,0,5,3870,2330,910,6520,600,0,2200,1400,0,30,0,1227,1,24890,0,0],"2026-02-24":[1,1,0,2,0,4,4,0,0,2,2,0,2,0,6,1770,0,7110,13640,0,0,1300,1200,0,1123,0,12506,1,1994,0,0],"2026-02-25":[0,0,1,0,0,0,2,0,0,0,3,0,0,3,7,0,0,0,2410,0,0,0,1800,0,0,837,21481,0,0,0,0],"2026-02-26":[0,1,1,0,0,6,2,0,0,2,3,0,0,5,2,0,0,4690,1460,0,0,1300,2200,0,0,3554,2217,1,8805,0,0],"2026-02-27":[0,0,0,2,0,0,0,0,1,1,0,0,0,2,6,-600,0,0,0,0,1000,600,0,0,0,2153,1500,3,107366,0,0],"2026-02-28":[0,3,0,0,2,11,6,0,2,4,6,0,1,5,14,0,4240,13990,3900,0,1200,2400,3800,0,434,5716,12747,0,0,0,0],"2026-03-01":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1483,0,0,0,0],"2026-03-02":[1,0,0,1,2,2,0,3,3,0,2,2,6,0,3,1790,4240,910,0,1400,4200,0,1200,2476,3492,0,2663,0,0,0,0],"2026-03-03":[0,0,0,4,0,0,2,2,0,0,1,1,0,0,2,5450,0,0,2410,1600,0,0,600,369,0,0,2624,0,0,0,0],"2026-03-04":[0,0,0,0,5,0,10,1,3,2,11,0,0,1,2,0,8450,0,4380,600,2000,2215,7050,0,0,52,476,0,0,0,0],"2026-03-05":[1,0,0,0,4,4,2,1,0,2,6,5,1,5,8,0,2220,5910,1790,700,0,1300,3800,4570,329,2408,6744,0,0,0,0],"2026-03-06":[0,0,0,0,2,4,2,0,1,2,1,1,0,2,3,0,4240,3590,1790,0,600,1200,600,87,0,1690,912,0,0,0,0],"2026-03-07":[1,1,1,5,7,5,6,1,4,2,9,2,2,5,17,9020,15780,4450,7895,600,2400,1300,5350,814,3576,4912,33761,0,0,0,0],"2026-03-08":[0,0,0,3,0,0,0,0,0,0,0,0,0,3,0,3006,0,0,0,0,0,0,0,0,0,818,0,0,0,0,0],"2026-03-09":[0,0,0,0,0,0,2,0,0,2,9,0,0,3,11,0,0,0,1790,0,0,1400,6600,0,0,2102,24493,0,0,0,0],"2026-03-10":[0,0,1,0,0,2,0,0,0,2,4,0,0,0,7,0,0,1460,0,0,0,1200,3000,0,0,0,21136,0,0,0,0],"2026-03-11":[2,0,0,4,0,0,2,1,0,0,2,0,2,0,3,6540,0,0,3080,600,0,0,1600,0,2832,0,2338,0,0,0,0],"2026-03-12":[0,0,0,0,0,2,0,0,0,1,0,0,0,4,2,0,0,1460,0,0,0,700,0,0,0,4860,777,0,0,0,0],"2026-03-13":[0,0,0,2,3,2,1,0,1,6,5,0,0,4,9,3950,7230,4505,1790,0,600,5200,4050,0,0,4512,13543,0,0,0,0],"2026-03-14":[0,1,0,0,1,4,4,0,4,3,4,0,1,2,5,0,4050,2920,4790,0,4150,1800,2550,0,305,600,14931,0,0,0,0],"2026-03-15":[0,0,0,0,0,0,2,0,0,0,1,0,0,3,2,0,0,0,1680,0,0,0,700,0,0,1027,553,0,0,0,0],"2026-03-16":[0,0,0,0,4,1,2,0,2,0,4,0,2,0,8,0,5120,495,1500,0,1300,0,3150,0,3770,0,4399,0,0,0,0],"2026-03-17":[0,0,0,0,2,0,0,1,0,0,2,0,2,1,6,0,2800,0,0,600,0,0,1200,0,330,143,10492,0,0,0,0],"2026-03-18":[0,0,0,0,0,4,2,0,0,2,3,0,0,1,6,0,0,4450,2990,0,0,1200,4200,0,0,1690,10279,0,0,0,0],"2026-03-19":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,295,0,0,0,0],"2026-03-20":[0,0,0,0,1,6,4,1,1,2,10,2,0,2,16,0,3270,3850,6030,700,600,1600,6350,1990,0,1690,20547,0,0,0,0],"2026-03-21":[0,0,0,0,0,0,0,0,0,0,0,2,0,6,1,0,0,0,0,0,0,0,0,992,0,1282,700,0,0,0,0],"2026-03-23":[0,0,0,2,4,4,2,1,3,1,5,0,2,5,8,4290,8490,3870,1460,600,1800,600,3450,0,1582,2517,14021,0,0,0,0],"2026-03-24":[0,0,1,0,2,0,8,0,1,0,3,0,0,0,4,0,4450,0,0,0,600,0,1800,0,0,0,1973,0,0,0,0],"2026-03-25":[1,3,0,1,3,0,2,1,2,1,5,6,2,2,12,1790,5700,0,2990,700,1300,600,3400,3356,2688,660,27592,0,0,0,0],"2026-03-26":[0,0,1,2,4,2,1,1,1,4,1,2,2,4,8,3270,5515,1990,910,1000,700,2350,600,2468,1676,1267,5922,0,0,0,0],"2026-03-27":[0,0,0,0,0,5,0,0,0,1,0,0,0,0,5,0,0,9360,0,0,0,600,0,0,0,0,2313,0,0,0,0],"2026-03-28":[1,0,0,0,0,5,4,0,1,4,15,0,3,4,17,0,0,4450,3860,0,600,3000,10300,0,781,3228,39517,0,0,0,0],"2026-03-29":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,115,0,1871,0,0,0,0],"2026-03-30":[0,1,0,0,10,2,4,0,3,3,5,0,2,7,7,0,17225,2990,5120,0,1900,2100,4050,0,891,11491,20873,0,0,0,0],"2026-03-31":[0,0,0,5,2,2,3,1,0,3,8,2,1,3,10,7230,1790,6930,4310,600,0,1900,6200,853,2,2475,13643,0,0,0,0],"2026-04-01":[0,0,0,0,0,2,7,0,1,4,5,0,0,3,6,0,0,2990,14340,0,600,2500,3050,0,0,7881,5908,0,0,0,0],"2026-04-02":[0,0,1,0,0,4,0,0,0,2,2,0,4,4,2,0,0,4450,0,0,0,1300,1250,0,1288,1234,605,0,0,0,0],"2026-04-03":[1,0,1,1,0,0,4,2,0,3,6,1,5,2,12,3270,0,0,9380,1300,0,1800,3800,262,8156,1517,8730,0,0,0,0],"2026-04-04":[0,0,1,5,0,4,0,0,1,3,4,0,2,0,4,1460,0,3690,0,0,600,2000,2400,0,600,0,9910,0,0,0,0],"2026-04-05":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,596,0,0,0,0],"2026-04-06":[0,0,0,0,0,0,0,0,1,3,4,0,0,2,17,0,0,0,0,0,1000,2400,2400,0,0,547,23204,0,0,0,0],"2026-04-07":[0,0,0,0,4,4,4,0,2,0,7,0,2,0,5,0,3300,2990,2280,0,1400,0,4650,0,1098,0,9576,0,0,0,0],"2026-04-08":[0,0,2,0,3,6,2,0,1,4,2,0,4,5,9,0,1690,3805,490,0,600,2400,1600,0,1816,3669,5567,0,0,0,0],"2026-04-09":[0,0,0,0,0,0,0,0,0,1,1,0,0,1,5,0,0,0,0,0,0,600,600,0,0,133,5728,0,0,0,0],"2026-04-10":[0,0,1,0,0,1,2,0,1,1,3,0,2,1,10,0,0,3000,2410,0,700,750,1950,0,1123,1596,3490,0,0,0,0],"2026-04-11":[1,0,1,0,0,4,10,3,2,0,10,2,0,2,21,0,0,3540,14825,1800,1200,0,6700,562,0,547,30571,0,0,0,0],"2026-04-12":[0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,480,0,0,0,0,0,0],"2026-04-13":[0,0,0,0,0,0,1,0,2,1,7,0,2,2,12,0,0,0,2410,0,1350,800,4800,0,2549,483,33858,0,0,0,0],"2026-04-14":[0,0,0,0,0,4,2,0,0,2,4,0,0,2,3,0,0,6995,990,0,0,1700,2600,0,0,9474,2468,0,0,0,0],"2026-04-15":[0,0,1,0,0,1,0,0,0,2,4,0,0,2,11,0,0,2990,0,0,0,1200,2800,0,0,1690,25862,0,0,0,0],"2026-04-16":[0,1,0,0,2,6,0,0,1,1,3,0,0,9,4,0,3000,11440,0,0,800,700,2500,0,0,3482,15583,0,0,0,0],"2026-04-17":[0,0,0,0,1,1,3,0,2,1,5,0,1,1,4,0,1020,3560,2410,0,1200,700,3250,0,9,353,1237,0,0,0,0],"2026-04-18":[1,0,0,2,2,2,2,1,1,5,5,0,2,4,5,1790,4240,3810,4450,700,600,3900,3400,0,181,2562,5778,0,0,0,0],"2026-04-20":[0,0,0,0,3,0,2,0,2,3,6,0,7,0,4,0,1620,0,2100,0,1700,2200,3400,0,5502,0,2736,0,0,0,0],"2026-04-21":[0,1,0,0,2,0,0,0,2,0,2,0,2,1,6,0,4240,0,0,0,1300,0,1100,0,313,626,7101,0,0,0,0],"2026-04-22":[0,0,0,0,2,6,0,0,0,3,2,0,2,0,0,0,1460,5910,0,0,0,1750,1200,0,135,0,0,0,0,0,0],"2026-04-23":[0,0,2,2,0,2,0,1,0,1,2,2,3,6,15,1220,0,1460,0,600,0,600,1200,1596,1142,2736,23934,0,0,0,0],"2026-04-24":[0,0,0,0,4,6,4,1,1,2,3,0,0,2,8,0,8480,10485,2700,600,600,1200,1800,0,0,1053,13164,0,0,0,0],"2026-04-25":[0,0,1,0,2,2,2,0,1,2,10,0,2,6,9,0,4240,1650,1460,0,600,1300,8500,0,1142,5598,4357,0,0,0,0],"2026-04-26":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,1002,0,0,0,0,0,0,0],"2026-04-27":[0,0,1,0,0,1,0,0,0,3,3,0,0,5,7,0,0,1460,0,0,0,1800,2100,0,0,2492,6798,0,0,0,0],"2026-04-28":[0,0,0,0,0,0,0,0,2,1,2,0,3,2,2,0,0,0,0,0,1910,700,1200,0,1556,1845,1914,0,0,0,0],"2026-04-29":[0,0,0,0,2,0,0,0,0,1,3,0,2,2,6,0,2330,0,0,0,0,600,2000,0,463,1338,4220,0,0,0,0],"2026-04-30":[0,0,0,0,5,3,1,0,2,1,7,0,0,4,13,0,2220,4318,132,0,-610,600,5500,0,0,3197,17123,0,0,0,0],"2026-05-01":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,340,0,0,0,0,0],"2026-05-02":[0,0,0,0,0,2,3,0,1,3,5,2,2,5,6,0,0,2400,1400,0,600,1900,3000,846,1990,2292,18760,0,0,0,0],"2026-05-03":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,1728,0,0,0,0],"2026-05-04":[0,0,0,0,1,5,2,0,3,2,1,0,4,2,2,0,4240,9100,2990,0,1800,1300,-600,0,1037,118,185,0,0,0,0],"2026-05-05":[0,0,0,0,2,2,0,0,1,2,0,0,0,1,0,0,4240,4490,0,0,700,1300,0,0,0,194,0,0,0,0,0],"2026-05-06":[0,0,0,0,5,4,2,0,0,2,0,0,0,7,4,0,10510,2370,910,0,0,1200,0,0,0,5776,2236,0,0,0,0],"2026-05-07":[0,0,2,0,2,12,4,0,4,5,1,0,0,8,4,0,4240,12490,3560,0,2400,3100,600,0,0,6287,488,0,0,0,0],"2026-05-08":[0,0,1,0,0,4,0,0,0,2,3,0,0,0,6,0,0,4450,0,0,0,1200,1900,0,0,0,4365,1,194000,0,0],"2026-05-09":[0,0,0,0,0,4,0,0,0,6,0,0,0,6,2,0,0,4450,0,0,0,4100,0,0,0,2996,9196,0,0,0,0],"2026-05-10":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,700,0,0,0,0,0,0,0,0],"2026-05-11":[0,0,0,0,0,2,2,0,1,2,0,0,0,0,1,0,0,2990,2990,0,700,3200,0,0,0,0,9196,1,300000,0,0],"2026-05-12":[0,0,0,0,0,3,0,0,0,0,0,0,0,4,0,0,0,4580,0,0,0,0,0,0,0,3928,0,0,0,0,0],"2026-05-13":[0,0,0,0,0,4,0,0,0,1,0,0,0,1,0,0,0,2060,0,0,0,600,0,0,0,1337,0,0,0,0,0],"2026-05-14":[0,0,0,0,0,0,0,0,1,1,0,0,0,0,2,0,0,0,0,0,500,800,0,0,0,0,814,0,0,0,0],"2026-05-15":[0,0,0,0,0,0,2,0,0,0,3,0,0,0,5,0,0,0,9510,0,0,0,1900,0,0,0,10846,0,0,0,0],"2026-05-16":[0,1,0,0,2,0,2,0,1,2,0,0,0,0,1,0,4240,0,6030,0,600,1200,0,0,0,0,38,0,0,0,0],"2026-05-18":[0,0,1,0,2,4,1,0,1,5,0,0,0,1,0,0,1460,5910,290,0,600,3100,0,0,0,152,0,0,0,0,0],"2026-05-19":[0,0,0,0,0,1,0,0,0,1,0,0,0,5,0,0,0,1515,0,0,0,800,0,0,0,3134,0,2,191000,0,0],"2026-05-20":[0,2,0,0,0,4,2,0,0,2,2,0,2,7,3,0,0,4010,1500,0,0,1200,1500,0,1941,3753,1587,0,0,0,0],"2026-05-21":[1,0,0,0,2,4,0,0,1,3,0,0,0,6,1,0,1770,1390,0,0,600,1900,0,0,0,5067,1122,0,0,0,0],"2026-05-22":[2,2,2,0,2,0,2,0,1,2,0,2,5,2,6,0,4240,0,2990,0,700,1200,0,2057,3032,2469,255,0,0,0,0],"2026-05-23":[1,3,1,0,0,6,2,0,0,3,1,0,2,6,2,0,0,5350,5620,0,0,1800,600,0,1990,2469,1780,0,0,0,0],"2026-05-25":[1,2,1,0,0,4,0,0,0,3,1,0,0,2,1,0,0,4450,0,0,0,3710,600,0,0,181,1501,1,12075,0,0],"2026-05-26":[0,1,0,0,2,7,0,0,0,1,1,0,0,5,3,0,4240,11035,0,0,0,700,600,0,0,5785,1379,1,80320,0,0],"2026-05-27":[0,0,1,0,1,4,0,0,0,2,1,0,2,1,2,0,2990,0,0,0,0,1400,800,0,1652,14,1314,0,0,0,0],"2026-05-28":[1,2,0,0,0,3,0,1,0,2,2,4,0,2,0,0,0,1690,0,600,0,1300,1900,3751,0,1558,0,1,76715,0,0],"2026-05-29":[0,1,0,0,5,0,5,0,2,0,1,0,3,1,0,0,11470,0,6080,0,1200,0,600,0,1178,1156,0,1,9720,0,0],"2026-05-30":[0,0,0,0,0,2,2,0,0,3,0,0,0,8,5,0,0,3910,1810,0,0,1800,0,0,0,1904,12939,2,37198,0,0]};
+
+let OLIVE_DAILY = {"2025-06-05":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-09":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-14":[0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-16":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-17":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-18":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-21":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-24":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-25":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-27":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-06-28":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-07-04":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-07-07":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-07-08":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-07-19":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-07-23":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,344,0,0,0,0],"2025-07-26":[0,0,0,0,0,0,0,0,0,0,1,2,1,0,0,0,0,0,0,0,0,0,600,0,0,0,1675,0,0,0,0],"2025-07-30":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-07-31":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90,0,0,0,0],"2025-08-02":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-08-13":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-08-14":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-08-22":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,149,0,0,0,0],"2025-08-23":[0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2500,0,0,0,4304,0,0,0,0,0],"2025-08-25":[0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,2310,0,0,0,0,1071,0,0,0,0],"2025-08-26":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,586,0,1,39897,0,0],"2025-08-28":[0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,2500,0,0,0,0,771,0,0,0,0],"2025-08-30":[0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,500,0,0,0,1788,0,0,0,0,0],"2025-09-02":[0,0,0,0,0,1,0,0,0,0,1,3,0,0,0,0,0,0,0,0,0,500,500,0,0,0,2442,0,0,0,0],"2025-09-03":[0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,1542,0,0,0,0,0],"2025-09-06":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,0,0,0,0,0],"2025-09-10":[0,0,0,0,0,0,0,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,600,0,0,460,550,0,0,0,0],"2025-09-11":[0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,4386,0,0,0,0,0],"2025-09-13":[0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2000,0,0,0,5625,0,0,0,0,0],"2025-09-18":[0,0,2,0,0,3,0,0,2,0,0,0,0,0,0,0,0,1720,0,0,0,6170,0,0,0,1100,0,0,0,0,0],"2025-09-19":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0],"2025-09-20":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,590,0,0,0,0,0],"2025-09-22":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,20000,0,0],"2025-09-23":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,479,0,0,0,0,0],"2025-09-24":[0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1054,0,0,0,0,0],"2025-09-25":[0,0,0,0,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,750,0,0,0,2804,0,0,0,0,0],"2025-09-27":[0,0,2,0,0,1,0,0,2,0,0,0,0,0,0,0,0,750,0,0,0,4000,0,0,0,2086,0,0,0,0,0],"2025-09-29":[0,0,0,0,0,3,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,4940,0,0,3140,785,0,0,0,0,0],"2025-09-30":[0,0,0,0,0,2,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,2310,0,0,0,0,342,0,0,0,0],"2025-10-01":[0,0,0,0,0,0,0,0,4,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2765,0,0,0,0,0],"2025-10-02":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,130,0,0],"2025-10-03":[0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1583,0,1,15870,0,0],"2025-10-04":[0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,796,0,0,0,0,0],"2025-10-06":[0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,330,600,0,0,0,0,0,0,0,0],"2025-10-07":[0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,277,0,0,0,0,0],"2025-10-08":[0,0,0,2,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,3590,0,0,0,0,0,0,0,0,0,0,0],"2025-10-13":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1773,0,0,0,0,0],"2025-10-14":[0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-10-15":[0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,2000,500,0,0,0,0,0,0,0,0,0],"2025-10-16":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1265,0,0,0,0],"2025-10-17":[0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,1275,0,0,0,0,0,0],"2025-10-21":[0,0,0,0,0,0,0,0,0,1,0,1,1,0,1,0,0,0,500,0,0,0,0,0,0,0,197,0,0,0,0],"2025-10-22":[0,0,1,0,0,2,0,0,1,0,0,0,0,0,0,0,0,30,0,0,0,5500,0,0,0,25,0,0,0,0,0],"2025-10-23":[0,0,1,0,0,1,0,0,1,0,0,0,2,0,0,0,0,500,0,0,0,250,0,0,0,24,0,0,0,0,0],"2025-10-24":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-10-25":[0,0,0,1,0,0,0,0,0,0,1,1,1,1,2,0,0,0,0,6210,0,0,600,0,0,0,198,0,0,0,0],"2025-10-27":[0,0,0,0,0,3,1,0,3,0,0,0,2,1,3,0,0,0,0,0,0,1610,0,1448,0,3163,0,1,92,0,0],"2025-10-28":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,428,1,39908,0,0],"2025-10-29":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,196,0,0,0,0,0,0,0],"2025-10-30":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,0,0,0,0,0,0],"2025-10-31":[0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,3034,0,0,0,0,0,0,0,0,0],"2025-11-01":[0,0,0,0,0,5,0,1,3,0,0,0,2,0,2,0,0,0,0,0,0,10130,0,0,222,2689,0,0,0,0,0],"2025-11-03":[0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1250,0,106,0,0,0,0,0,0,0],"2025-11-04":[0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,500,0,5530,0,0,0,0,0,0,0,0,0],"2025-11-05":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-11-06":[2,0,0,0,0,0,1,0,2,0,0,0,0,0,0,1700,0,0,0,0,0,0,0,872,0,1346,0,0,0,0,0],"2025-11-07":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025-11-08":[0,0,1,0,0,4,0,0,1,0,0,0,1,0,0,0,0,500,0,0,0,5000,0,0,0,140,0,0,0,0,0],"2025-11-09":[0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,630,0,0,0,584,0,20,0,0,0,0,0],"2025-11-10":[0,0,0,2,1,2,0,0,1,0,0,1,0,0,0,0,0,0,0,1000,600,1750,0,0,0,459,779,0,0,0,0],"2025-11-11":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1750,0,0,0,0,0,0,0,0,0],"2025-11-13":[1,0,0,1,0,1,1,0,1,0,0,0,0,0,0,500,0,0,0,1200,0,500,0,395,0,102,0,1,584,0,0],"2025-11-14":[0,0,1,0,0,2,0,0,1,0,0,1,0,0,0,0,0,500,0,0,0,500,0,0,0,967,2272,1,14416,0,0],"2025-11-15":[0,0,0,0,0,2,0,0,2,0,0,0,1,0,0,0,0,0,0,0,0,2330,0,0,0,961,0,0,0,0,0],"2025-11-16":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,158,0,0,0,0,0],"2025-11-17":[0,0,0,1,1,1,0,1,3,0,1,0,1,0,0,0,0,0,0,500,500,2600,1100,0,1309,1607,0,0,0,0,0],"2025-11-18":[0,0,0,1,0,1,0,0,1,0,1,0,2,1,0,0,0,0,0,600,0,1540,600,0,0,747,0,1,34,0,0],"2025-11-19":[0,0,0,0,0,1,1,0,0,0,2,1,0,0,1,0,0,0,0,0,0,2130,1700,1031,0,0,741,1,18305,0,0],"2025-11-20":[1,0,0,1,2,0,0,0,1,0,0,0,0,2,0,500,0,0,0,450,2500,0,0,0,0,818,0,0,0,0,0],"2025-11-21":[0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1500,0,24,0,0,0,0,0,0,0],"2025-11-22":[0,0,1,1,0,3,2,0,3,0,1,1,1,1,0,0,0,500,0,500,0,1000,500,3306,0,1769,447,0,0,0,0],"2025-11-23":[0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,54,0,0,0,0,0,0,0],"2025-11-24":[0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2443,0,1,79137,0,0],"2025-11-25":[0,0,0,0,0,3,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2500,0,222,0,992,0,0,0,0,0],"2025-11-26":[0,0,0,0,0,2,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,1920,0,101,0,501,0,0,0,0,0],"2025-11-27":[0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,54,0,445,0,0,0,0,0],"2025-11-29":[0,0,0,1,2,3,2,1,3,0,2,1,0,0,0,0,0,0,0,1500,2500,1000,750,682,245,3472,1853,0,0,0,0],"2025-12-01":[0,0,0,3,0,0,3,0,2,0,0,0,0,1,1,0,0,0,0,1330,0,0,0,175,0,979,0,0,0,0,0],"2025-12-02":[2,0,0,1,0,2,1,0,0,0,0,0,0,0,0,2200,0,0,0,2090,0,2020,0,153,0,0,0,0,0,0,0],"2025-12-03":[0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,500,0,600,0,0,59,0,0,0,0,0],"2025-12-04":[2,0,0,4,1,2,0,1,2,0,0,0,1,1,0,1640,0,0,0,5090,1850,1000,0,0,110,1454,0,2,1394,0,0],"2025-12-05":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,75606,0,0],"2025-12-06":[0,0,0,1,0,2,1,0,0,0,2,0,1,2,0,0,0,0,0,500,0,2500,2500,841,0,0,0,0,0,0,0],"2025-12-08":[0,0,0,0,1,1,1,1,1,0,0,1,2,0,1,0,0,0,0,0,500,500,0,553,1591,214,1347,0,0,0,0],"2025-12-09":[0,0,1,1,0,2,0,0,2,0,0,0,0,1,0,0,0,460,0,3030,0,2600,0,0,0,2234,0,0,0,0,0],"2025-12-10":[1,0,0,2,1,0,0,2,0,0,0,0,1,0,0,600,0,0,0,1700,500,0,0,0,2061,0,0,0,0,0,0],"2025-12-11":[0,0,0,0,0,4,0,1,2,0,1,0,1,0,0,0,0,0,0,0,0,6670,600,0,570,1938,0,1,48234,0,0],"2025-12-12":[1,0,0,4,0,0,1,0,0,0,0,0,0,0,0,500,0,0,0,6050,0,0,0,388,0,0,0,0,0,0,0],"2025-12-13":[0,0,0,2,0,2,1,1,2,0,1,1,3,1,0,0,0,0,0,3180,0,1100,500,489,38,3023,2103,0,0,0,0],"2025-12-15":[0,0,0,0,0,3,0,0,3,0,3,2,2,2,0,0,0,0,0,0,0,1410,1250,0,0,2455,1223,0,0,0,0],"2025-12-16":[0,0,0,0,0,2,0,0,1,0,4,4,0,0,0,0,0,0,0,0,0,5580,4250,0,0,449,1174,0,0,0,0],"2025-12-17":[0,0,0,0,2,0,0,3,0,0,2,0,0,0,1,0,0,0,0,0,3500,0,4330,0,616,0,0,0,0,0,0],"2025-12-18":[1,0,0,2,3,0,1,3,1,0,0,0,1,0,0,600,0,0,0,3590,4190,0,0,646,9899,630,0,0,0,0,0],"2025-12-19":[0,0,0,0,2,3,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1500,2300,0,0,932,0,0,0,0,0,0],"2025-12-20":[0,0,0,1,0,2,2,0,2,0,0,0,1,0,1,0,0,0,0,2130,0,1200,0,1879,0,809,0,0,0,0,0],"2025-12-21":[0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,500,0,0,0,0,0,0,0,463,0,0,0,0,0,0],"2025-12-22":[0,0,1,1,0,1,0,0,1,0,0,3,3,1,5,0,0,1500,0,500,0,500,0,0,0,301,2011,0,0,0,0],"2025-12-23":[0,0,0,1,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,2090,0,3100,0,0,0,166,0,1,1048,0,0],"2025-12-24":[0,0,1,0,3,3,1,2,1,0,0,0,1,0,0,0,0,500,0,0,4640,3530,0,883,1189,1541,0,0,0,0,0],"2025-12-26":[0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1000,0,0,0,403,0,0,0,0,0],"2025-12-27":[0,0,1,3,1,1,0,1,0,0,0,0,0,1,1,0,0,2060,0,5090,500,2000,0,0,2346,0,0,0,0,0,0],"2025-12-29":[0,0,1,0,1,3,0,2,0,1,2,1,0,1,1,0,0,5400,500,0,2090,2250,2100,0,1940,0,158,0,0,0,0],"2025-12-30":[0,0,1,0,1,1,0,0,0,0,1,0,0,1,0,0,0,500,0,0,500,250,600,0,0,0,0,0,0,0,0],"2025-12-31":[0,0,0,0,0,2,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,2650,2440,0,0,2398,746,0,0,0,0],"2026-01-01":[0,0,0,0,2,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2000,2670,0,0,2372,0,0,0,0,0,0],"2026-01-02":[0,0,0,0,0,2,0,1,1,0,0,0,1,1,1,0,0,0,0,0,0,1000,0,0,1145,506,0,0,0,0,0],"2026-01-03":[0,0,1,1,0,1,0,0,4,0,1,0,1,0,2,0,0,500,0,2000,0,250,4850,0,0,3463,0,1,691,0,0],"2026-01-04":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,646,0,0,0,0,0],"2026-01-05":[0,0,2,1,0,1,1,0,1,0,0,0,0,0,0,0,0,1100,0,2090,0,500,0,463,0,2358,0,1,44309,0,0],"2026-01-06":[0,0,0,0,5,2,0,2,2,0,1,0,1,0,0,0,0,0,0,0,4000,1570,600,0,3154,589,0,0,0,0,0],"2026-01-07":[0,1,0,5,0,4,1,1,6,0,1,0,1,1,1,0,500,0,0,25400,0,3770,1100,507,31,5889,0,0,0,0,0],"2026-01-08":[1,0,0,1,0,3,0,0,0,0,0,0,0,0,0,500,0,0,0,7000,0,1350,0,0,0,0,0,0,0,0,0],"2026-01-09":[0,0,0,0,0,6,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,3100,0,0,0,2327,0,0,0,0,0],"2026-01-10":[0,0,0,3,4,1,1,1,0,0,0,0,2,1,0,0,0,0,0,5580,3100,1500,0,303,4029,0,0,0,0,0,0],"2026-01-11":[0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,778,0,0,0,0,0],"2026-01-12":[0,0,0,1,0,1,0,0,2,0,0,2,2,1,0,0,0,0,0,500,0,500,0,0,0,548,1114,0,0,0,0],"2026-01-13":[0,0,1,0,0,0,0,0,3,0,0,0,0,0,0,0,0,550,0,0,0,0,0,0,0,706,0,0,0,0,0],"2026-01-14":[0,0,2,1,0,3,1,0,5,1,0,2,0,0,0,0,0,4940,500,1700,0,3000,0,518,0,3522,2620,0,0,0,0],"2026-01-15":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4000,0,0,0,0,0,0,0,0,0],"2026-01-16":[0,1,0,2,2,2,3,0,1,0,1,3,0,0,0,0,500,0,0,2000,2930,1250,600,1572,0,10,4963,0,0,0,0],"2026-01-17":[0,1,1,4,1,4,0,2,3,0,0,3,1,1,1,0,500,500,0,4181,500,5500,0,0,869,2159,3342,1,922,0,0],"2026-01-19":[0,1,2,0,5,11,0,1,6,0,0,2,0,1,1,0,500,950,0,0,7360,8100,0,0,3535,7254,1255,1,19078,0,0],"2026-01-20":[0,0,1,0,1,4,0,0,4,0,0,0,1,2,0,0,0,600,0,0,2000,4360,0,0,0,2721,0,1,10000,0,0],"2026-01-21":[1,0,0,4,0,1,1,2,2,0,2,1,0,1,0,500,0,0,0,11190,0,2000,830,1397,348,1961,357,0,0,0,0],"2026-01-22":[0,0,0,0,4,4,0,3,0,0,0,0,1,1,0,0,0,0,0,0,4600,8750,0,0,5852,0,0,1,1596,0,0],"2026-01-23":[0,0,1,0,1,3,0,1,3,0,0,1,0,0,0,0,0,600,0,0,1500,1520,0,0,26,985,299,1,28404,0,0],"2026-01-24":[0,2,0,0,7,3,0,5,1,0,2,3,2,1,0,0,1100,0,0,0,5600,6280,1200,0,2204,1126,2945,0,0,0,0],"2026-01-25":[0,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,280,0,0,0,80,0,0,0,0,0],"2026-01-26":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,651,0,0,0,0,0,0],"2026-01-27":[0,0,0,0,0,7,1,3,1,0,0,0,0,1,0,0,0,0,0,0,0,9500,0,222,2928,754,0,0,0,0,0],"2026-01-28":[0,0,0,1,2,1,0,3,1,0,0,0,1,0,1,0,0,0,0,3030,2500,500,0,0,2227,26,0,0,0,0,0],"2026-01-29":[0,0,1,0,3,4,0,0,0,0,0,1,0,0,0,0,0,600,0,0,3940,2670,0,0,0,0,1213,0,0,0,0],"2026-01-30":[0,0,0,0,1,1,0,1,4,0,0,0,0,1,1,0,0,0,0,0,2000,500,0,0,507,2175,0,0,0,0,0],"2026-01-31":[0,0,1,3,11,2,2,6,5,0,0,0,0,0,0,0,0,600,0,5110,17010,2000,0,812,4490,4174,0,0,0,0,0],"2026-02-02":[0,3,0,1,3,5,0,1,2,0,0,1,4,0,0,0,1085,0,0,1200,2250,2950,0,0,2954,854,805,0,0,0,0],"2026-02-03":[0,0,0,0,6,2,0,3,3,0,0,0,0,0,0,0,0,0,0,0,6220,4250,0,0,1004,1457,0,0,0,0,0],"2026-02-04":[0,0,0,0,5,2,1,1,0,0,0,0,0,0,1,0,0,0,0,0,3310,2500,0,354,405,0,0,0,0,0,0],"2026-02-05":[0,0,0,3,5,4,0,1,2,0,0,0,0,0,0,0,0,0,0,4090,5000,2750,0,0,1476,2936,0,0,0,0,0],"2026-02-06":[0,0,0,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1870,0,0,0,0,0,2,3891,0,0],"2026-02-07":[0,0,0,1,5,6,0,5,2,1,4,2,0,1,1,0,0,0,500,3680,5200,6400,5662,0,2176,2334,338,2,55000,0,0],"2026-02-09":[0,0,0,2,0,3,2,2,0,0,0,2,0,1,1,0,0,0,0,1000,0,3500,0,7330,801,0,1120,0,0,0,0],"2026-02-10":[0,1,1,1,1,1,1,1,0,0,0,1,0,0,0,0,500,500,0,1700,500,1500,0,725,1045,0,2535,0,0,0,0],"2026-02-11":[0,0,1,0,3,0,0,1,2,0,0,1,0,2,0,0,0,1000,0,0,3480,0,0,0,1857,3323,623,0,0,0,0],"2026-02-12":[1,0,0,3,2,2,2,4,0,0,1,2,2,1,0,130,0,0,0,3590,1000,1000,1200,3369,2206,0,2268,0,0,0,0],"2026-02-13":[0,0,0,0,1,3,0,2,4,0,1,3,0,0,0,0,0,0,0,0,2440,3380,600,0,293,1225,1444,0,0,0,0],"2026-02-14":[0,1,1,0,2,5,0,4,0,0,1,1,0,0,0,0,600,1500,0,0,3000,5000,600,0,4262,0,313,0,0,0,0],"2026-02-16":[0,0,0,0,2,2,0,1,1,0,0,2,1,0,2,0,0,0,0,0,2600,1500,0,0,601,500,981,0,0,0,0],"2026-02-17":[0,1,0,0,4,2,0,2,2,0,1,4,1,0,0,0,600,0,0,0,4320,1000,600,0,6979,1632,11098,0,0,0,0],"2026-02-18":[0,0,0,0,2,2,0,1,0,0,2,3,0,0,0,0,0,0,0,0,2500,1100,1200,0,91,0,9447,0,0,0,0],"2026-02-19":[0,0,1,0,1,0,0,0,2,0,2,2,2,1,0,0,0,500,0,0,500,0,1200,0,0,325,5354,0,0,0,0],"2026-02-20":[0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,1500,500,0,0,0,475,1,80000,0,0],"2026-02-21":[3,2,1,2,3,5,1,5,3,0,0,1,0,1,1,1500,1000,500,0,2700,3530,13250,0,3589,3507,2237,4145,0,0,0,0],"2026-02-23":[0,2,4,1,3,6,0,2,3,0,0,1,0,2,0,0,1000,3000,0,7000,4030,6390,0,0,2338,4153,679,3,27697,0,0],"2026-02-24":[0,1,1,0,3,3,0,3,4,1,0,0,0,0,2,0,600,750,600,0,3100,4480,0,0,803,7549,0,2,49303,0,0],"2026-02-25":[0,2,0,0,4,0,0,5,1,0,0,0,0,0,0,0,1000,0,0,0,6530,0,0,0,3973,776,0,0,0,0,0],"2026-02-26":[0,1,0,0,1,0,1,1,0,0,1,2,0,0,0,0,500,0,0,0,2000,0,600,3744,377,0,2840,2,1471,0,0],"2026-02-27":[0,0,2,0,0,5,0,0,3,0,0,1,0,1,0,0,0,1100,0,0,0,3540,0,0,0,2843,84,2,41529,0,0],"2026-02-28":[0,4,1,3,2,4,2,7,4,0,0,0,0,0,1,0,2000,500,0,4090,1000,6500,0,3142,3269,2480,0,0,0,0,0],"2026-03-01":[0,0,0,0,0,3,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,150,0,0,0,598,0,0,0,0,0],"2026-03-02":[0,0,0,0,1,4,0,0,4,0,0,0,0,0,2,0,0,0,0,0,500,3050,0,0,0,1695,0,2,19854,0,0],"2026-03-03":[0,0,1,0,1,2,0,0,5,0,0,1,0,0,0,0,0,500,0,0,2000,1960,0,0,0,4106,80,0,0,0,0],"2026-03-04":[0,1,2,2,2,3,0,0,5,0,0,1,0,0,0,0,600,1300,0,3590,2600,700,0,0,0,5426,851,1,29584,0,0],"2026-03-05":[0,1,0,0,2,1,0,1,4,1,2,2,0,0,0,0,600,0,700,0,3200,1200,1800,0,1471,1212,872,0,0,0,0],"2026-03-06":[0,0,0,0,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,3790,0,0,0,184,936,0,0,0,0,0],"2026-03-07":[1,3,0,2,10,3,3,5,5,0,0,0,0,0,0,1200,2440,0,0,1370,14030,2150,0,5852,4949,3307,0,0,0,0,0],"2026-03-09":[0,1,1,1,1,5,0,2,5,0,1,0,1,1,0,0,700,1300,0,1000,1200,8000,1200,0,1774,3661,0,1,1122,0,0],"2026-03-10":[0,2,5,0,0,3,1,1,8,0,1,0,0,0,1,0,1300,3100,0,0,0,4300,4000,266,704,13347,0,1,23878,0,0],"2026-03-11":[0,2,1,0,1,0,0,0,0,0,0,2,0,0,0,0,2100,800,0,0,600,0,0,0,0,0,1533,0,0,0,0],"2026-03-12":[0,1,0,0,5,5,0,2,4,1,0,2,3,1,0,0,600,0,700,0,9920,3850,0,0,4665,5409,689,0,0,0,0],"2026-03-13":[0,1,0,0,1,1,0,1,1,0,0,0,0,1,0,0,600,0,0,0,1470,1400,0,0,728,1100,0,0,0,0,0],"2026-03-14":[0,0,1,0,1,1,0,3,5,0,1,0,1,0,1,0,0,600,0,0,600,600,1540,0,2142,6199,0,0,0,0,0],"2026-03-16":[0,1,0,0,3,3,0,1,2,0,0,0,0,1,0,0,600,0,0,0,3800,4980,0,0,533,664,0,0,0,0,0],"2026-03-17":[0,0,1,0,2,2,1,2,1,0,0,0,0,0,0,0,0,600,0,0,1680,5500,0,180,2548,848,0,1,1524,0,0],"2026-03-18":[0,0,1,0,0,5,0,0,3,0,1,1,0,0,0,0,0,250,0,0,0,6890,700,0,0,1929,69,1,28476,0,0],"2026-03-19":[0,0,1,1,2,4,0,1,2,0,0,1,0,0,0,0,0,600,0,700,6620,5670,0,0,1725,1060,312,0,0,0,0],"2026-03-20":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,0,0,0,0,0],"2026-03-21":[0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,416,0,637,0,0,0,0,0],"2026-03-23":[1,4,2,0,3,4,1,7,2,0,0,0,3,0,0,700,2770,4600,0,0,3320,4200,0,1076,7251,4043,0,1,51000,0,0],"2026-03-24":[0,1,0,0,7,5,0,0,1,0,1,3,0,0,0,0,600,0,0,0,7990,9550,700,0,0,274,7420,0,0,0,0],"2026-03-25":[0,1,0,0,2,2,0,0,1,0,0,0,1,0,0,0,600,0,0,0,3608,1100,0,0,0,734,0,0,0,0,0],"2026-03-26":[0,0,0,0,2,3,0,1,4,0,2,2,1,1,0,0,0,0,0,0,3300,5490,2000,0,8434,9696,522,0,0,0,0],"2026-03-27":[0,0,0,0,0,2,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,2100,0,0,0,2660,42,0,0,0,0],"2026-03-28":[1,2,1,0,3,5,0,4,2,0,0,1,0,0,0,600,1300,600,0,0,3870,4600,0,0,5059,3291,143,0,0,0,0],"2026-03-29":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,938,0,1,1315,0,0],"2026-03-30":[0,3,1,0,5,3,1,2,3,3,2,7,3,1,0,0,1900,700,2100,0,7820,4870,2200,732,1665,1372,13594,2,79467,0,0],"2026-03-31":[0,2,0,2,3,2,2,0,1,1,0,3,1,0,1,0,2200,0,600,1400,4600,1300,0,1499,0,470,2402,0,0,0,0],"2026-04-01":[0,1,0,1,1,2,2,2,3,1,1,3,0,0,0,0,600,0,700,1500,56,1200,700,1310,1241,4106,4331,0,0,0,0],"2026-04-02":[0,0,0,1,2,2,1,2,2,0,0,0,0,0,0,0,0,0,0,600,4600,1800,0,1615,1343,1687,0,1,39217,0,0],"2026-04-03":[0,0,0,2,0,1,1,2,0,1,1,2,0,0,0,0,0,0,600,7650,0,500,700,64,927,0,1393,0,0,0,0],"2026-04-04":[0,0,2,0,0,7,0,2,2,0,2,1,0,0,0,0,0,1240,0,0,0,12790,1000,0,491,2497,255,0,0,0,0],"2026-04-05":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,0,0,0,0,0,0,0,0,0],"2026-04-06":[0,0,1,0,0,10,0,0,4,0,0,0,2,2,2,0,0,700,0,0,0,8780,0,0,0,2617,0,2,21446,0,0],"2026-04-07":[0,0,1,0,7,4,0,3,5,0,2,1,0,2,0,0,0,600,0,0,9030,2130,1000,0,1232,8127,570,1,43554,0,0],"2026-04-08":[0,0,0,0,0,4,0,1,1,0,1,1,1,0,1,0,0,0,0,0,0,7850,600,0,695,753,263,0,0,0,0],"2026-04-09":[0,0,0,0,2,0,0,1,1,0,0,0,1,0,2,0,0,0,0,0,2440,0,0,0,133,1010,0,0,0,0,0],"2026-04-10":[0,0,0,0,2,3,1,0,2,0,0,0,0,0,0,0,0,0,0,0,3030,1570,0,634,0,841,0,1,70000,0,0],"2026-04-11":[1,1,2,0,1,2,0,4,0,1,2,2,0,0,1,600,1300,1200,700,0,600,2410,1300,0,5973,0,2346,0,0,0,0],"2026-04-12":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,4000,0,0,0,0,0,0,0,0],"2026-04-13":[0,1,1,0,0,2,0,2,6,0,2,1,0,0,1,0,700,600,0,0,0,2100,5700,0,1320,4416,786,0,0,0,0],"2026-04-14":[0,1,1,0,2,1,0,0,1,0,1,0,1,1,0,0,600,600,0,0,2600,600,880,0,0,2737,0,0,0,0,0],"2026-04-15":[1,1,1,1,3,6,0,2,2,0,0,2,0,0,0,600,600,850,0,1200,4190,7430,0,0,808,1861,447,1,465,0,0],"2026-04-16":[0,0,2,0,1,3,0,0,4,1,0,1,0,0,1,0,0,1300,700,0,600,2700,0,0,0,1907,7284,2,6150,0,0],"2026-04-17":[0,0,0,0,0,2,0,1,3,1,0,1,2,0,0,0,0,0,700,0,0,1300,0,0,231,1445,60,1,48385,0,0],"2026-04-18":[0,1,0,0,4,0,0,3,4,0,0,0,0,0,0,0,600,0,0,0,3200,0,0,0,3154,2617,0,0,0,0,0],"2026-04-20":[0,0,0,0,2,7,0,2,5,0,1,1,1,0,3,0,0,0,0,0,1600,7620,700,0,1613,2218,271,0,0,0,0],"2026-04-21":[0,0,3,0,0,7,0,0,7,1,1,0,4,0,0,0,0,4000,600,0,0,9040,990,0,0,11027,0,1,40000,0,0],"2026-04-22":[0,0,2,0,2,6,0,0,4,0,0,0,3,0,1,0,0,1300,0,0,2600,5700,0,0,0,3136,0,0,0,0,0],"2026-04-23":[0,0,0,0,0,3,0,0,4,0,0,0,2,1,1,0,0,0,0,0,0,4200,0,0,0,3190,0,0,0,0,0],"2026-04-24":[0,1,1,0,0,3,0,1,2,0,0,1,0,0,1,0,600,600,0,0,0,1510,0,0,1518,645,560,0,0,0,0],"2026-04-25":[0,0,1,1,6,1,1,0,2,1,1,3,0,0,0,0,0,2470,700,3150,4440,600,600,375,0,1071,7963,0,0,1,3500],"2026-04-27":[0,1,2,0,0,5,0,0,1,1,1,1,0,0,0,0,560,850,600,0,0,9630,700,0,0,1693,1027,3,90639,0,0],"2026-04-28":[0,0,0,0,1,2,0,1,1,0,0,0,0,0,0,0,0,0,0,0,600,1750,0,0,844,66,0,1,19361,0,0],"2026-04-29":[0,0,0,1,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,850,0,0,0,0,56,3217,0,2,63062,0,0],"2026-04-30":[0,0,2,0,0,2,0,0,3,0,1,1,1,1,0,0,0,1650,0,0,0,2410,700,0,0,3208,293,0,0,0,0],"2026-05-01":[0,1,1,0,0,1,0,1,1,0,2,0,0,0,0,0,600,700,0,0,0,4670,900,0,1197,1591,0,0,0,0,0],"2026-05-02":[0,1,1,0,0,2,0,2,3,0,0,1,1,0,0,0,600,600,0,0,0,2570,0,0,2940,5698,565,0,0,0,0],"2026-05-04":[1,3,1,0,3,5,1,3,3,0,1,2,0,2,3,600,1260,600,0,0,3300,5980,700,2145,1990,1214,448,0,0,0,0],"2026-05-05":[0,1,3,0,4,3,0,3,2,0,1,1,0,1,1,0,600,1450,0,0,3800,2350,700,0,4536,702,7543,1,30000,0,0],"2026-05-06":[0,0,2,0,2,4,0,2,5,0,0,0,1,0,0,0,0,2500,0,0,3800,8530,0,0,1247,4919,0,0,0,0,0],"2026-05-07":[0,1,2,0,1,4,1,1,4,1,2,1,1,0,0,0,600,1300,840,0,600,5680,1800,222,6373,2355,424,0,0,0,0],"2026-05-08":[0,0,0,0,0,2,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,5500,0,0,0,627,0,0,0,0,0],"2026-05-09":[0,0,2,3,0,6,0,0,0,1,0,1,0,0,0,0,0,1200,1300,4190,0,6680,0,0,0,0,1338,0,0,0,0],"2026-05-10":[0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,4000,0,0,0,25,0,0,0,0,0],"2026-05-11":[0,0,3,1,1,4,0,0,5,1,1,1,0,0,2,0,0,5030,600,330,1400,8730,700,0,0,1471,56,1,2090,1,3500],"2026-05-12":[0,1,1,0,1,3,0,3,0,0,1,1,0,0,0,0,600,600,0,0,700,3200,600,0,2871,0,158,1,37910,0,0],"2026-05-13":[0,3,0,0,1,2,0,3,4,1,0,0,1,0,1,0,2400,0,600,0,700,1300,0,0,1044,4741,0,0,0,0,0],"2026-05-14":[0,1,0,0,0,2,2,1,1,1,1,1,0,0,0,0,600,0,2000,0,0,2100,220,245,749,1606,48,1,35000,1,4500],"2026-05-15":[0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2000,600,0,0,0,20,0,0,0,0,0],"2026-05-16":[0,1,0,0,3,2,0,2,2,1,0,2,0,2,1,0,600,0,700,0,5250,4870,0,0,2264,2072,4615,0,0,0,0],"2026-05-18":[0,0,2,0,2,2,0,0,3,0,1,1,1,0,0,0,0,2290,0,0,4120,850,700,0,0,734,7505,0,0,1,3500],"2026-05-19":[0,1,0,0,0,1,0,0,3,0,0,0,0,0,1,0,600,0,0,0,0,2100,0,0,0,2537,0,0,0,0,0],"2026-05-20":[0,1,4,0,4,5,0,2,3,0,0,1,0,2,0,0,2100,3950,0,0,5390,10730,0,0,343,1455,312,0,0,1,65],"2026-05-21":[0,0,0,0,1,3,0,3,1,2,0,0,0,0,0,0,0,0,1200,0,600,2950,0,0,3425,798,0,1,1444,1,3500],"2026-05-22":[0,0,0,0,2,1,0,2,2,0,1,4,0,0,0,0,0,0,0,0,2600,700,1300,0,3117,880,2535,1,4454,1,4500],"2026-05-23":[0,0,3,0,2,8,0,1,4,0,0,0,0,0,0,0,0,6700,0,0,2600,11360,0,0,25,6781,0,0,0,0,0],"2026-05-24":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,0,0,0,0,0,0,0],"2026-05-25":[0,0,1,3,0,5,0,0,2,1,0,2,1,1,0,0,0,600,600,4690,0,5800,0,0,0,5611,1201,0,0,0,0],"2026-05-26":[0,0,1,0,0,1,0,1,3,1,0,2,1,1,0,0,0,500,600,0,0,200,0,0,1097,877,853,0,0,0,0],"2026-05-27":[0,3,0,0,1,2,0,2,6,1,0,1,2,1,2,0,1900,0,600,0,580,850,0,0,1728,3272,720,1,4255,0,0],"2026-05-28":[0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,323,1550,0,0,0,0,0],"2026-05-29":[0,1,1,0,0,1,0,1,4,1,0,1,1,0,0,0,600,1320,700,0,0,600,0,0,1788,5117,449,1,42039,1,4500],"2026-05-30":[1,0,1,2,0,1,1,0,3,1,0,0,1,0,2,600,0,600,600,1800,0,600,0,463,0,1890,0,0,0,0,0],"2026-05-31":[0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1941,1598,0,0,0,0,0],"2026-06-01":[0,0,0,1,0,1,1,0,0,1,2,3,1,0,0,0,0,0,600,700,0,250,2200,136,0,0,2917,0,0,0,0],"2026-06-02":[0,0,2,2,3,4,1,1,6,0,0,1,0,0,1,0,0,1900,0,850,4850,1700,0,1393,1657,3741,463,2,4993,0,0],"2026-06-03":[0,0,0,0,3,4,0,1,1,0,1,2,1,0,0,0,0,0,0,0,1200,13770,700,0,2162,806,5181,2,73239,0,0],"2026-06-04":[0,4,2,1,7,8,2,9,6,0,2,1,1,0,1,0,5200,1200,0,600,8600,9760,2500,5153,9211,5371,936,0,0,0,0],"2026-06-05":[0,0,1,2,0,6,2,0,4,0,0,0,1,0,0,0,0,4000,0,3230,0,14450,0,1760,0,1382,0,1,40000,0,0],"2026-06-06":[0,0,0,1,0,10,1,3,8,0,0,0,0,1,1,0,0,0,0,1000,0,12510,0,511,2878,17690,0,1,25000,0,0],"2026-06-08":[0,0,2,1,3,3,0,2,6,2,1,6,1,0,0,0,0,950,1400,600,5440,3900,700,0,1260,17587,10906,0,0,0,0],"2026-06-09":[0,1,0,0,3,0,0,4,0,0,0,0,0,1,0,0,700,0,0,0,5880,0,0,0,9358,0,0,0,0,0,0],"2026-06-10":[0,0,4,2,2,4,2,2,6,1,0,1,3,0,0,0,0,2950,700,1202,3300,8500,0,784,2267,7924,2601,2,2445,0,0],"2026-06-11":[0,0,1,1,3,4,3,0,5,1,0,3,2,1,2,0,0,600,600,1980,3200,4400,0,425,0,5299,1141,2,55954,0,0],"2026-06-12":[0,0,1,2,0,5,1,1,2,0,0,0,0,1,0,0,0,500,0,2030,0,4490,0,1115,979,2262,0,0,0,1,4500],"2026-06-13":[0,2,0,2,1,6,2,3,8,1,0,0,0,1,0,0,2600,0,700,3000,600,9500,0,3933,1446,16858,0,1,541,1,4500],"2026-06-15":[0,3,2,2,0,6,2,2,4,1,2,4,1,0,1,0,1900,2100,700,1800,0,4760,4480,641,115,2181,5897,2,8131,0,0],"2026-06-16":[0,1,1,0,3,2,0,2,4,0,0,0,0,0,0,0,600,2600,0,0,3900,390,0,0,804,1981,0,1,83875,0,0],"2026-06-17":[0,2,4,1,7,1,0,7,0,0,1,1,0,1,0,0,2700,1600,0,1500,13320,600,700,0,2891,0,4265,0,0,0,0],"2026-06-18":[0,1,0,0,0,1,1,1,0,1,0,1,0,0,0,0,600,0,700,0,0,700,0,784,2231,0,1195,0,0,0,0],"2026-06-19":[0,1,0,0,1,3,0,1,2,0,4,4,0,0,0,0,600,0,0,0,2600,5060,3440,0,2540,446,2225,1,4255,1,4500],"2026-06-20":[0,3,1,0,2,7,1,2,1,0,1,0,1,0,2,0,4190,2350,0,0,2690,7160,600,463,3917,1250,0,0,0,0,0],"2026-06-21":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,0,0,0,0,0,0,0,0,0],"2026-06-22":[1,0,0,1,2,1,1,2,4,2,0,2,0,0,0,1200,0,0,2100,600,2790,2850,0,429,284,1997,8665,1,256,0,0],"2026-06-23":[0,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,3740,0,0,0,192,0,1,49744,0,0],"2026-06-24":[0,0,1,0,2,8,0,1,4,1,3,1,0,0,1,0,0,700,600,0,1200,4790,1450,0,114,3385,7878,1,889,0,0],"2026-06-25":[0,0,1,0,1,4,0,0,4,0,0,0,1,0,0,0,0,250,0,0,1500,4200,0,0,0,1235,0,1,2523,0,0],"2026-06-26":[0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,4250,0,0,0,0,0,0,0,1746,694,0,0,0,0],"2026-06-27":[1,2,5,4,1,11,2,2,5,0,3,1,0,0,0,1500,1200,2850,0,6300,600,17940,2600,2587,2306,9618,474,0,0,0,0],"2026-06-28":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,0,0,0,0,0,0,0,0,0],"2026-06-29":[0,2,0,0,0,5,0,1,2,0,1,0,1,0,0,0,1300,0,0,0,0,13200,1200,0,20,284,0,1,31500,0,0],"2026-06-30":[0,0,2,2,2,8,0,1,1,1,1,2,0,1,0,0,0,1200,1300,1200,7740,7660,700,0,7546,1343,1099,0,0,0,0]};
+
+let AVG_SPEND_DATA = {"kims_gachi":{"OPD":{"T1":{"total":157860,"wallets":155,"avg":1018},"T2":{"total":371400,"wallets":220,"avg":1688},"T3":{"total":607525,"wallets":262,"avg":2319},"Post":{"total":667050,"wallets":202,"avg":3302}},"LAB":{"T1":{"total":752522,"wallets":162,"avg":4645},"T2":{"total":1181858,"wallets":204,"avg":5793},"T3":{"total":1730755,"wallets":262,"avg":6606},"Post":{"total":717941,"wallets":132,"avg":5439}},"PHARM":{"T1":{"total":603830,"wallets":152,"avg":3973},"T2":{"total":664409,"wallets":195,"avg":3407},"T3":{"total":914610,"wallets":256,"avg":3573},"Post":{"total":2437863,"wallets":200,"avg":12189}}},"olive":{"OPD":{"T1":{"total":18470,"wallets":17,"avg":1086},"T2":{"total":71605,"wallets":61,"avg":1174},"T3":{"total":128560,"wallets":78,"avg":1648},"Post":{"total":31740,"wallets":33,"avg":962}},"LAB":{"T1":{"total":212493,"wallets":54,"avg":3935},"T2":{"total":383974,"wallets":104,"avg":3692},"T3":{"total":717434,"wallets":135,"avg":5314},"Post":{"total":111262,"wallets":48,"avg":2318}},"PHARM":{"T1":{"total":80337,"wallets":42,"avg":1913},"T2":{"total":261126,"wallets":93,"avg":2808},"T3":{"total":462642,"wallets":135,"avg":3427},"Post":{"total":228718,"wallets":59,"avg":3877}}}};
+
+let UNIQUE_WALLETS = {"olive":{"overall":244,"OPD":139,"LAB":213,"PHARM":210,"Post":65},"kims_gachi":{"overall":492,"OPD":426,"LAB":425,"PHARM":426,"Post":235}};
+
+let SPEND_BY_STAGE = {"olive":{"T1":311300,"T2":716705,"T3":1308636,"Post":371720},"kims_gachi":{"T1":1514212,"T2":2217667,"T3":3252890,"Post":3822854}};
+
+let EDD_PASSED = {"olive":152,"kims_gachi":99};
+
+
+
+
+
+
+function dateToISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function isoToDate(s) { return new Date(s + 'T00:00:00'); }
+function fmtDateLong(d) {
+  const opts = {weekday:'long', day:'numeric', month:'short', year:'numeric'};
+  return d.toLocaleDateString('en-IN', opts);
+}
+function fmtINR(n) {
+  n = Math.round(n);
+  if (Math.abs(n) >= 10000000) return '₹' + (n/10000000).toFixed(2) + 'Cr';
+  if (Math.abs(n) >= 100000) return '₹' + (n/100000).toFixed(1) + 'L';
+  if (Math.abs(n) >= 1000) return '₹' + (n/1000).toFixed(1) + 'k';
+  return '₹' + n.toLocaleString('en-IN');
+}
+function fmtNum(n) { return Math.round(n).toLocaleString('en-IN'); }
+
+/* Expand a compact row into the structured object the rest of the code uses */
+function expandRow(r) {
+  if (!r) return null;
+  return {
+    onb: {T1: r[0], T2: r[1], T3: r[2]},
+    txn: {
+      LAB:   [r[6],  r[3],  r[4],  r[5]],   // [Post, T1, T2, T3]
+      OPD:   [r[10], r[7],  r[8],  r[9]],
+      PHARM: [r[14], r[11], r[12], r[13]]
+    },
+    amt: {
+      LAB:   [r[18], r[15], r[16], r[17]],
+      OPD:   [r[22], r[19], r[20], r[21]],
+      PHARM: [r[26], r[23], r[24], r[25]]
+    },
+    ipd: r[27],
+    ipdAmt: r[28],
+    pkg: r[29],
+    pkgAmt: r[30]
+  };
+}
+
+/* Empty day (for dates with no activity) */
+function emptyDay() {
+  return {
+    onb: {T1:0, T2:0, T3:0},
+    txn: {LAB:[0,0,0,0], OPD:[0,0,0,0], PHARM:[0,0,0,0]},
+    amt: {LAB:[0,0,0,0], OPD:[0,0,0,0], PHARM:[0,0,0,0]},
+    ipd: 0, ipdAmt: 0, pkg: 0, pkgAmt: 0
+  };
+}
+
+function getDayData_KIMS(date) {
+  const key = dateToISO(date);
+  const r = KIMS_DAILY[key];
+  return r ? expandRow(r) : emptyDay();
+}
+
+function getDayData_OLIVE(date) {
+  const key = dateToISO(date);
+  const r = OLIVE_DAILY[key];
+  return r ? expandRow(r) : emptyDay();
+}
+
+function getDayData(hospital, date) {
+  const src = HOSPITAL_DAILY && HOSPITAL_DAILY[hospital];
+  if (!src) return emptyDay();
+  const key = dateToISO(date);
+  const r = src[key];
+  return r ? expandRow(r) : emptyDay();
+}
+
+function getDateRange(hospital) {
+  const src = (HOSPITAL_DAILY && HOSPITAL_DAILY[hospital]) || {};
+  const keys = Object.keys(src).sort();
+  if (keys.length === 0) { const now = new Date(); return { earliest: now, latest: now }; }
+  return { earliest: isoToDate(keys[0]), latest: isoToDate(keys[keys.length-1]) };
+}
+
+/* ============== STATE ============== */
+let HOSPITAL_DAILY = {};
+const state = {
+  hospital: '',
+  currentDay: new Date(),
+  rangeFrom: null,
+  rangeTo: null
+};
+
+let HOSP_NAMES = {
+  kims_gachi: 'KIMS Gachibowli',
+  olive: 'Olive Hospitals'
+};
+
+/* ============== RENDER PAGE 1 ============== */
+function renderDaily() {
+  let d = state.currentDay;
+  if (!(d instanceof Date) || isNaN(d)) d = new Date();
+  state.currentDay = d;
+  document.getElementById('day-display').textContent = fmtDateLong(d);
+  document.getElementById('day-picker').value = dateToISO(d);
+  document.getElementById('hosp-tag').textContent = HOSP_NAMES[state.hospital];
+
+  const data = getDayData(state.hospital, d);
+  if (!data) {
+    ['k-onb','k-txn','k-amt','k-ipd','k-pkg'].forEach(id => {
+      document.getElementById(id).textContent = '—';
+    });
+    return;
+  }
+
+  const totalOnb = data.onb.T1 + data.onb.T2 + data.onb.T3;
+  const totalTxn = ['LAB','OPD','PHARM'].reduce((s,k) => s + data.txn[k].reduce((a,b)=>a+b,0), 0);
+  const totalAmt = ['LAB','OPD','PHARM'].reduce((s,k) => s + data.amt[k].reduce((a,b)=>a+b,0), 0);
+
+  document.getElementById('k-onb').innerHTML = `${fmtNum(totalOnb)}<span class="unit"> patients</span>`;
+  document.getElementById('k-onb-sub').innerHTML = `<strong>T1:</strong> ${data.onb.T1} · <strong>T2:</strong> ${data.onb.T2} · <strong>T3:</strong> ${data.onb.T3}`;
+
+  document.getElementById('k-txn').innerHTML = `${fmtNum(totalTxn)}<span class="unit"> txns</span>`;
+  document.getElementById('k-txn-sub').innerHTML = `across OPD, Lab & Pharmacy`;
+
+  document.getElementById('k-amt').innerHTML = fmtINR(totalAmt);
+  document.getElementById('k-amt-sub').innerHTML = `avg <strong>${fmtINR(totalTxn ? totalAmt/totalTxn : 0)}</strong> per txn`;
+
+  document.getElementById('k-ipd').innerHTML = `${fmtNum(data.ipd)}<span class="unit"> ${data.ipd === 1 ? 'delivery' : 'deliveries'}</span>`;
+  const eddPassed = (EDD_PASSED && EDD_PASSED[state.hospital]) || 0;
+  const ipdLine = data.ipd ? `<strong>${fmtINR(data.ipdAmt)}</strong> IPD revenue` : `no deliveries today`;
+  document.getElementById('k-ipd-sub').innerHTML = `${ipdLine}<br><span style="color:var(--ink);"><strong>${fmtNum(eddPassed)}</strong> EDDs passed (lifetime)</span>`;
+
+  document.getElementById('k-pkg').innerHTML = `${fmtNum(data.pkg)}<span class="unit"> ${data.pkg === 1 ? 'package' : 'packages'}</span>`;
+  document.getElementById('k-pkg-sub').innerHTML = data.pkg ? `<strong>${fmtINR(data.pkgAmt || 0)}</strong> package revenue` : `no packages sold today`;
+
+  // Touchpoint table
+  const rows = [
+    {name:'OPD', cls:'pill-opd', d:data.txn.OPD, a:data.amt.OPD},
+    {name:'Lab', cls:'pill-lab', d:data.txn.LAB, a:data.amt.LAB},
+    {name:'Pharmacy', cls:'pill-pharm', d:data.txn.PHARM, a:data.amt.PHARM}
+  ];
+  const tbody = document.getElementById('tp-body');
+  tbody.innerHTML = rows.map(r => {
+    // r.d order: [Post, T1, T2, T3]
+    const ttl = r.d[0]+r.d[1]+r.d[2]+r.d[3];
+    const amt = r.a[0]+r.a[1]+r.a[2]+r.a[3];
+    return `<tr>
+      <td><span class="pill ${r.cls}">${r.name}</span></td>
+      <td class="num">${fmtNum(r.d[1])}</td>
+      <td class="num">${fmtNum(r.d[2])}</td>
+      <td class="num">${fmtNum(r.d[3])}</td>
+      <td class="num">${fmtNum(r.d[0])}</td>
+      <td class="num">${fmtNum(ttl)}</td>
+      <td class="num">${fmtINR(amt)}</td>
+    </tr>`;
+  }).join('');
+
+  let totT1=0, totT2=0, totT3=0, totPost=0;
+  rows.forEach(r => { totPost+=r.d[0]; totT1+=r.d[1]; totT2+=r.d[2]; totT3+=r.d[3]; });
+  document.getElementById('tp-foot').innerHTML = `<tr>
+    <td>Total</td>
+    <td class="num">${fmtNum(totT1)}</td>
+    <td class="num">${fmtNum(totT2)}</td>
+    <td class="num">${fmtNum(totT3)}</td>
+    <td class="num">${fmtNum(totPost)}</td>
+    <td class="num">${fmtNum(totalTxn)}</td>
+    <td class="num">${fmtINR(totalAmt)}</td>
+  </tr>`;
+
+  // Trimester strip
+  const tot = totT1+totT2+totT3+totPost;
+  const cells = [
+    {k:'t1', l:'T1 spending', v:totT1},
+    {k:'t2', l:'T2 spending', v:totT2},
+    {k:'t3', l:'T3 spending', v:totT3},
+    {k:'post', l:'Post delivery', v:totPost}
+  ];
+  document.getElementById('trim-strip').innerHTML = cells.map(c => `
+    <div class="trim-cell ${c.k}">
+      <div class="l">${c.l}</div>
+      <div class="v">${fmtNum(c.v)}</div>
+      <div class="vsub">${tot ? ((c.v/tot)*100).toFixed(0) : 0}% of today's txns</div>
+    </div>`).join('');
+}
+
+
+/* ============== EVENTS ============== */
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('page-' + t.dataset.page).classList.add('active');
+    if (t.dataset.page === 'compare') renderCompare();
+  });
+});
+
+document.getElementById('hospital').addEventListener('change', (e) => {
+  state.hospital = e.target.value;
+  applyHospitalBounds();
+  renderDaily();
+  if (document.getElementById('page-compare').classList.contains('active')) renderCompare();
+});
+
+document.getElementById('day-picker').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if (!v) return;
+  state.currentDay = isoToDate(v);
+  renderDaily();
+});
+
+document.getElementById('prev-day').addEventListener('click', () => {
+  const earliest = getDateRange(state.hospital).earliest;
+  const nd = new Date(state.currentDay); nd.setDate(nd.getDate() - 1);
+  if (nd >= earliest) { state.currentDay = nd; renderDaily(); }
+});
+document.getElementById('next-day').addEventListener('click', () => {
+  const latest = getDateRange(state.hospital).latest;
+  const nd = new Date(state.currentDay); nd.setDate(nd.getDate() + 1);
+  if (nd <= latest) { state.currentDay = nd; renderDaily(); }
+});
+
+/* ============== INIT ============== */
+
+// Apply date input bounds for the active hospital, and reset values if out of range
+function applyHospitalBounds() {
+  const {earliest, latest} = getDateRange(state.hospital);
+  const dp = document.getElementById('day-picker');
+  if (dp) { dp.min = dateToISO(earliest); dp.max = dateToISO(latest); }
+  if (state.currentDay < earliest || state.currentDay > latest) {
+    state.currentDay = latest;
+  }
+}
+
+
+
+
+
+
+/* ============== RENDER PAGE 2 (Comparison / Hospital Metrics) ============== */
+// HOSP_METRICS[slug] = {
+//   onboardings, transactingCards, txnCount, otherSpend (OPD+LAB+PHARM+PKG), ipdSpend,
+//   ipdUnique, eddPassed, packagesSold,
+//   catSpend: {OPD,LAB,PHARM,PKG}, catWallets: {OPD,LAB,PHARM,PKG:Set},
+//   trimSpend: {T1,T2,T3,Post}, trimWallets: {T1,T2,T3,Post:Set}, trimTxns:{T1,T2,T3,Post},
+//   catTrimSpend[cat][trim], catTrimTxns[cat][trim],
+//   onbCohortSpend: {T1,T2,T3}, onbCohortWallets: {T1,T2,T3:Set}
+// }
+let HOSP_METRICS = {};
+
+function renderCompare() {
+  const slug = state.hospital;
+  const M = HOSP_METRICS[slug];
+  const nameEl = document.getElementById('cmp-hospital-name');
+  if (nameEl) nameEl.textContent = HOSP_NAMES[slug] || slug;
+
+  if (!M) {
+    document.getElementById('cmp-kpi-grid').innerHTML =
+      '<div class="m" style="grid-column:1/-1;"><div class="l">No data</div><div class="v">—</div><div class="d">Load a Google Sheet to see metrics.</div></div>';
+    ['cmp-avg-cat-body','cmp-trim-body','cmp-avg-txn-body','cmp-total-body','cmp-onbcohort-body']
+      .forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=''; });
+    return;
+  }
+
+  const totalSpendAll = M.catSpend.OPD + M.catSpend.LAB + M.catSpend.PHARM + M.catSpend.PKG;
+  const avgPerTransactingWallet = M.transactingCards > 0 ? totalSpendAll / M.transactingCards : 0;
+  const avgIPD = M.ipdUnique > 0 ? M.ipdSpend / M.ipdUnique : 0;
+
+  // ---- KPI GRID (headline metrics 1-8) ----
+  const kpis = [
+    { l:'Onboardings',            v: fmtNum(M.onboardings),      d:`${fmtNum(M.transactingCards)} transacting cards` },
+    { l:'Number of transactions', v: fmtNum(M.txnCount),         d:`across OPD, Lab, Pharmacy` },
+    { l:'OPD + Lab + Pharm + Pkg spend', v: fmtINR(totalSpendAll), d:`excludes IPD` },
+    { l:'IPD spend',              v: fmtINR(M.ipdSpend),         d:`${fmtNum(M.ipdUnique)} unique delivery IPDs` },
+    { l:'Total delivery IPDs',    v: fmtNum(M.ipdUnique),        d:`by unique mobile number` },
+    { l:'EDDs passed',            v: fmtNum(M.eddPassed),        d:`lifetime` },
+    { l:'Packages sold',          v: fmtNum(M.packagesSold),     d: M.catSpend.PKG ? `${fmtINR(M.catSpend.PKG)} revenue` : `no packages` },
+    { l:'Avg spend / transacting wallet', v: fmtINR(avgPerTransactingWallet), d:`total spend ÷ ${fmtNum(M.transactingCards)}` }
+  ];
+  document.getElementById('cmp-kpi-grid').innerHTML = kpis.map(k =>
+    `<div class="m"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="d">${k.d}</div></div>`
+  ).join('');
+
+  // ---- Avg spend per transacting wallet · touchpoint ----
+  // For each category: total category spend ÷ unique wallets that transacted in that category.
+  // The last "Overall" column is total spend ÷ overall transacting wallets.
+  const cats = ['OPD','LAB','PHARM','PKG'];
+  const catAvg = {};
+  cats.forEach(c => {
+    const w = M.catWallets[c].size;
+    catAvg[c] = w > 0 ? M.catSpend[c] / w : 0;
+  });
+  document.getElementById('cmp-avg-cat-body').innerHTML = `
+    <tr>
+      <td>Total spend</td>
+      <td class="num">${fmtINR(M.catSpend.OPD)}</td>
+      <td class="num">${fmtINR(M.catSpend.LAB)}</td>
+      <td class="num">${fmtINR(M.catSpend.PHARM)}</td>
+      <td class="num">${fmtINR(M.catSpend.PKG)}</td>
+      <td class="num" style="border-left:1px solid var(--line);">${fmtINR(totalSpendAll)}</td>
+    </tr>
+    <tr>
+      <td>Transacting wallets</td>
+      <td class="num">${fmtNum(M.catWallets.OPD.size)}</td>
+      <td class="num">${fmtNum(M.catWallets.LAB.size)}</td>
+      <td class="num">${fmtNum(M.catWallets.PHARM.size)}</td>
+      <td class="num">${fmtNum(M.catWallets.PKG.size)}</td>
+      <td class="num" style="border-left:1px solid var(--line);">${fmtNum(M.transactingCards)}</td>
+    </tr>
+    <tr>
+      <td><strong>Avg / transacting wallet</strong></td>
+      <td class="num"><strong>${fmtINR(catAvg.OPD)}</strong></td>
+      <td class="num"><strong>${fmtINR(catAvg.LAB)}</strong></td>
+      <td class="num"><strong>${fmtINR(catAvg.PHARM)}</strong></td>
+      <td class="num"><strong>${fmtINR(catAvg.PKG)}</strong></td>
+      <td class="num" style="border-left:1px solid var(--line);"><strong>${fmtINR(avgPerTransactingWallet)}</strong></td>
+    </tr>
+    <tr>
+      <td>Avg IPD amount</td>
+      <td class="num" colspan="4" style="text-align:right;">Total IPD spend ${fmtINR(M.ipdSpend)} ÷ ${fmtNum(M.ipdUnique)} unique IPDs</td>
+      <td class="num" style="border-left:1px solid var(--line);"><strong>${fmtINR(avgIPD)}</strong></td>
+    </tr>
+  `;
+
+  // ---- Trimester breakdown ----
+  const trims = ['T1','T2','T3','Post'];
+  const trimTotal = trims.reduce((s,t) => s + M.trimSpend[t], 0);
+  const trimTxnTotal = trims.reduce((s,t) => s + M.trimTxns[t], 0);
+  document.getElementById('cmp-trim-body').innerHTML = `
+    <tr>
+      <td>Total spend</td>
+      ${trims.map(t => `<td class="num">${fmtINR(M.trimSpend[t])}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtINR(trimTotal)}</td>
+    </tr>
+    <tr>
+      <td>Transacting wallets</td>
+      ${trims.map(t => `<td class="num">${fmtNum(M.trimWallets[t].size)}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtNum(M.transactingCards)}</td>
+    </tr>
+    <tr>
+      <td><strong>Avg / transacting wallet</strong></td>
+      ${trims.map(t => {
+        const w = M.trimWallets[t].size;
+        return `<td class="num"><strong>${w ? fmtINR(M.trimSpend[t]/w) : '—'}</strong></td>`;
+      }).join('')}
+      <td class="num" style="border-left:1px solid var(--line);"><strong>${fmtINR(avgPerTransactingWallet)}</strong></td>
+    </tr>
+    <tr>
+      <td>Transactions</td>
+      ${trims.map(t => `<td class="num">${fmtNum(M.trimTxns[t])}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtNum(trimTxnTotal)}</td>
+    </tr>
+    <tr>
+      <td>Avg / transaction</td>
+      ${trims.map(t => {
+        const n = M.trimTxns[t];
+        return `<td class="num">${n ? fmtINR(M.trimSpend[t]/n) : '—'}</td>`;
+      }).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${trimTxnTotal ? fmtINR(trimTotal/trimTxnTotal) : '—'}</td>
+    </tr>
+  `;
+
+  // ---- Avg per transaction · touchpoint × trimester ----
+  const catList = ['OPD','LAB','PHARM'];
+  const catLabels = {OPD:'OPD', LAB:'Lab', PHARM:'Pharmacy'};
+  const catCls = {OPD:'pill-opd', LAB:'pill-lab', PHARM:'pill-pharm'};
+  document.getElementById('cmp-avg-txn-body').innerHTML = catList.map(cat => {
+    const totalCatSpend = trims.reduce((s,t) => s + M.catTrimSpend[cat][t], 0);
+    const totalCatTxn   = trims.reduce((s,t) => s + M.catTrimTxns[cat][t], 0);
+    return `<tr>
+      <td><span class="pill ${catCls[cat]}">${catLabels[cat]}</span></td>
+      ${trims.map(t => {
+        const n = M.catTrimTxns[cat][t];
+        return `<td class="num">${n ? fmtINR(M.catTrimSpend[cat][t]/n) : '—'}</td>`;
+      }).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${totalCatTxn ? fmtINR(totalCatSpend/totalCatTxn) : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  // ---- Total spend · touchpoint × trimester ----
+  document.getElementById('cmp-total-body').innerHTML = catList.map(cat => {
+    const totalCat = trims.reduce((s,t) => s + M.catTrimSpend[cat][t], 0);
+    return `<tr>
+      <td><span class="pill ${catCls[cat]}">${catLabels[cat]}</span></td>
+      ${trims.map(t => `<td class="num">${fmtINR(M.catTrimSpend[cat][t])}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtINR(totalCat)}</td>
+    </tr>`;
+  }).join('') + `
+    <tr style="border-top:2px solid var(--line);">
+      <td><strong>Total</strong></td>
+      ${trims.map(t => {
+        const colTot = catList.reduce((s,c) => s + M.catTrimSpend[c][t], 0);
+        return `<td class="num"><strong>${fmtINR(colTot)}</strong></td>`;
+      }).join('')}
+      <td class="num" style="border-left:1px solid var(--line);"><strong>${fmtINR(catList.reduce((s,c) => s + trims.reduce((x,t)=>x+M.catTrimSpend[c][t],0), 0))}</strong></td>
+    </tr>`;
+
+  // ---- Onboarding cohort ----
+  const cohorts = ['T1','T2','T3'];
+  const totalCohortSpend = cohorts.reduce((s,t) => s + M.onbCohortSpend[t], 0);
+  const totalCohortWallets = cohorts.reduce((s,t) => s + M.onbCohortWallets[t].size, 0);
+  document.getElementById('cmp-onbcohort-body').innerHTML = `
+    <tr>
+      <td>Onboarded wallets</td>
+      ${cohorts.map(t => `<td class="num">${fmtNum(M.onbCohortSize[t])}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtNum(cohorts.reduce((s,t)=>s+M.onbCohortSize[t],0))}</td>
+    </tr>
+    <tr>
+      <td>Transacting from cohort</td>
+      ${cohorts.map(t => `<td class="num">${fmtNum(M.onbCohortWallets[t].size)}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtNum(totalCohortWallets)}</td>
+    </tr>
+    <tr>
+      <td>Total spend by cohort</td>
+      ${cohorts.map(t => `<td class="num">${fmtINR(M.onbCohortSpend[t])}</td>`).join('')}
+      <td class="num" style="border-left:1px solid var(--line);">${fmtINR(totalCohortSpend)}</td>
+    </tr>
+    <tr>
+      <td><strong>Avg spend per transacting wallet</strong></td>
+      ${cohorts.map(t => {
+        const w = M.onbCohortWallets[t].size;
+        return `<td class="num"><strong>${w ? fmtINR(M.onbCohortSpend[t]/w) : '—'}</strong></td>`;
+      }).join('')}
+      <td class="num" style="border-left:1px solid var(--line);"><strong>${totalCohortWallets ? fmtINR(totalCohortSpend/totalCohortWallets) : '—'}</strong></td>
+    </tr>
+  `;
+}
+
+/* ============== GOOGLE SHEETS FETCH ============== */
+
+// Extract sheet id from a full url or return as-is
+function extractSheetId(url) {
+  if (!url) return null;
+  const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : url.trim();
+}
+
+// Fetch a single tab as an array of rows (2D array, first row = headers)
+async function fetchTab(sheetId, tabName) {
+  const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch tab "${tabName}" (HTTP ${res.status}). Check the sheet is shared as "Anyone with the link · Viewer".`);
+  const text = await res.text();
+  // Google returns HTML (not CSV) when the sheet is not accessible or the tab name doesn't exist
+  const trimmed = text.trim();
+  if (trimmed.startsWith('<') || trimmed.toLowerCase().startsWith('<!doctype')) {
+    throw new Error(`Tab "${tabName}" not found or sheet not shared publicly. Check tab name (exact case & spelling) and that sharing is "Anyone with the link · Viewer".`);
+  }
+  return parseCSV(text);
+}
+
+// Simple CSV parser handling quoted fields with commas/newlines
+function parseCSV(text) {
+  const rows = [];
+  let cur = [];
+  let field = '';
+  let inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"' && text[i+1] === '"') { field += '"'; i++; }
+      else if (c === '"') { inQ = false; }
+      else { field += c; }
+    } else {
+      if (c === '"') { inQ = true; }
+      else if (c === ',') { cur.push(field); field = ''; }
+      else if (c === '\r') { /* skip */ }
+      else if (c === '\n') { cur.push(field); rows.push(cur); cur = []; field = ''; }
+      else { field += c; }
+    }
+  }
+  if (field.length || cur.length) { cur.push(field); rows.push(cur); }
+  return rows;
+}
+
+/* ============== AGGREGATION FROM SHEET ============== */
+
+const TRIM_OFFSET = { T1: 0, T2: 1, T3: 2, Post: 3 };
+const CAT_BASE_COUNT = { LAB: 3, OPD: 7, PHARM: 11 };
+const CAT_BASE_AMT   = { LAB: 15, OPD: 19, PHARM: 23 };
+
+function slugify(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'unknown';
+}
+function prettyHospName(name) {
+  const s = String(name || '').trim().toLowerCase();
+  return s.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+function toISODate(v, hint) {
+  // hint: 'mdy' (mm/dd/yyyy), 'dmy' (dd/mm/yyyy), 'ymd' (yyyy-mm-dd or yyyy/mm/dd). Default 'mdy'.
+  if (v == null || v === '') return null;
+  if (v instanceof Date && !isNaN(v)) {
+    return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+  }
+  let s = String(v).trim();
+  // Strip trailing time portion
+  const spaceIdx = s.indexOf(' ');
+  const tIdx = s.indexOf('T');
+  if (spaceIdx > 0) s = s.slice(0, spaceIdx);
+  else if (tIdx > 0 && /^\d{4}/.test(s)) s = s.slice(0, tIdx);
+
+  const fmt = hint || 'mdy';
+
+  // YYYY-MM-DD or YYYY/MM/DD (ISO-like) always accepted
+  const mIso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if (mIso) {
+    const y = mIso[1], mo = +mIso[2], d = +mIso[3];
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  }
+  if (fmt === 'ymd') {
+    // Only accept ISO-like above
+    const d = new Date(s);
+    if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    return null;
+  }
+
+  // MM/DD/YYYY or DD/MM/YYYY
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) {
+    let a = +m[1], b = +m[2], y = m[3];
+    let day, mon;
+    // Disambiguate using whichever is > 12 first (always definitive), else use hint
+    if (a > 12 && b <= 12) { mon = b; day = a; }        // dd/mm forced
+    else if (b > 12 && a <= 12) { mon = a; day = b; }   // mm/dd forced
+    else if (fmt === 'dmy') { day = a; mon = b; }
+    else { mon = a; day = b; }                          // default mdy
+    if (mon >= 1 && mon <= 12 && day >= 1 && day <= 31) {
+      return `${y}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    }
+  }
+  // Fallback
+  const d = new Date(s);
+  if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return null;
+}
+function makeIdx(headers) {
+  const idx = {};
+  headers.forEach((h,i) => { if (h != null) idx[String(h).trim().toLowerCase()] = i; });
+  return (...names) => {
+    for (const n of names) { const k = n.toLowerCase(); if (k in idx) return idx[k]; }
+    return -1;
+  };
+}
+function emptyRow() { return new Array(31).fill(0); }
+function normSpendType(s) {
+  const v = String(s || '').trim().toUpperCase();
+  if (v.startsWith('LAB')) return 'LAB';
+  if (v === 'OPD') return 'OPD';
+  if (v.startsWith('PHARM')) return 'PHARM';
+  if (v === 'IPD') return 'IPD';
+  if (v === 'REVERSAL') return 'REVERSAL';
+  return null;
+}
+function normTrim(t) {
+  const v = String(t || '').trim();
+  if (v === 'T1' || v === 'T2' || v === 'T3') return v;
+  if (/^post/i.test(v)) return 'Post';
+  return null;
+}
+
+function aggregateFromSheets(txRows, onbRows, pkgRows, forceHospitalName) {
+  if (!txRows || txRows.length < 2) throw new Error('Transaction Data tab is empty or missing.');
+
+  const txHeaders = txRows[0];
+  console.log('[aggregateFromSheets] tx rows:', txRows.length, 'headers:', txHeaders);
+  const gi = makeIdx(txHeaders);
+  // Hospital = column D (index 3, i.e. "hospital_name")
+  const cHospital = gi('hospital_name');
+  const cWallet   = gi('wallet_serial');
+  const cMobile   = gi('customer_mobile');
+  const cAmount   = gi('amount');
+  const cSpend    = gi('spend_type');
+  const cDate     = gi('Date','date');
+  const cTrim     = gi('Transaction Trimester','transaction trimester');
+  const cRev      = gi('REVERSAL','reversal');
+  const cTxnId    = gi('transaction_id');
+
+  console.log('[aggregateFromSheets] col indices:', {wallet:cWallet, hospital:cHospital, amount:cAmount, spend:cSpend, date:cDate, trim:cTrim, rev:cRev, tid:cTxnId, mobile:cMobile});
+  if (cWallet<0 || cHospital<0 || cAmount<0 || cSpend<0 || cDate<0) {
+    throw new Error(`Missing required columns in Transaction Data. Need: hospital_name, wallet_serial, amount, spend_type, Date. Found headers: ${txHeaders.join(' | ')}`);
+  }
+
+  // Reversal map by txn_id
+  const reversalAmt = {};
+  const rowsCache = [];
+  for (let i = 1; i < txRows.length; i++) {
+    const r = txRows[i]; if (!r || r.length === 0) continue;
+    const st = normSpendType(r[cSpend]);
+    const amt = Number(r[cAmount]) || 0;
+    const tid = cTxnId >= 0 ? r[cTxnId] : null;
+    const revFlag = cRev >= 0 ? String(r[cRev] ?? '').trim() : '0';
+    if (st === 'REVERSAL') {
+      if (tid) reversalAmt[tid] = (reversalAmt[tid] || 0) + amt;
+      continue;
+    }
+    if (revFlag === '1') continue;
+    rowsCache.push({ r, st, amt, tid });
+  }
+
+  const perHosp = {};
+  const today = new Date();
+  const todayISO = toISODate(today);
+
+  function ensureHosp(name) {
+    const slug = slugify(name);
+    if (!perHosp[slug]) {
+      perHosp[slug] = {
+        name: prettyHospName(name),
+        daily: {},
+        walletsAny: new Set(),
+        walletsByCat: { OPD:new Set(), LAB:new Set(), PHARM:new Set(), Post:new Set() },
+        stageSpend: { T1:0, T2:0, T3:0, Post:0 },
+        catStage: {
+          OPD:  { T1:{total:0,w:new Set()}, T2:{total:0,w:new Set()}, T3:{total:0,w:new Set()}, Post:{total:0,w:new Set()} },
+          LAB:  { T1:{total:0,w:new Set()}, T2:{total:0,w:new Set()}, T3:{total:0,w:new Set()}, Post:{total:0,w:new Set()} },
+          PHARM:{ T1:{total:0,w:new Set()}, T2:{total:0,w:new Set()}, T3:{total:0,w:new Set()}, Post:{total:0,w:new Set()} }
+        },
+        eddPassed: new Set(),
+        ipdByPhone: {},  // phone -> {date, total}
+        // For the new comparison metrics:
+        M: {
+          onboardings: 0,
+          transactingCards: new Set(),   // unique wallet_serial across all non-IPD spend
+          txnCount: 0,
+          ipdSpend: 0,
+          ipdUnique: new Set(),          // unique phone with IPD
+          packagesSold: 0,
+          catSpend: { OPD:0, LAB:0, PHARM:0, PKG:0 },
+          catWallets: { OPD:new Set(), LAB:new Set(), PHARM:new Set(), PKG:new Set() },
+          trimSpend: { T1:0, T2:0, T3:0, Post:0 },
+          trimWallets: { T1:new Set(), T2:new Set(), T3:new Set(), Post:new Set() },
+          trimTxns: { T1:0, T2:0, T3:0, Post:0 },
+          catTrimSpend: {
+            OPD:  { T1:0,T2:0,T3:0,Post:0 },
+            LAB:  { T1:0,T2:0,T3:0,Post:0 },
+            PHARM:{ T1:0,T2:0,T3:0,Post:0 }
+          },
+          catTrimTxns: {
+            OPD:  { T1:0,T2:0,T3:0,Post:0 },
+            LAB:  { T1:0,T2:0,T3:0,Post:0 },
+            PHARM:{ T1:0,T2:0,T3:0,Post:0 }
+          },
+          onbTrimByWallet: {},           // wallet -> onboarding trimester ('T1'/'T2'/'T3')
+          onbCohortSize: { T1:0, T2:0, T3:0 },
+          onbCohortSpend: { T1:0, T2:0, T3:0 },
+          onbCohortWallets: { T1:new Set(), T2:new Set(), T3:new Set() }
+        }
+      };
+    }
+    return perHosp[slug];
+  }
+
+  // Group by txn_id
+  const byTid = {};
+  for (const item of rowsCache) {
+    const key = item.tid || `__anon_${Math.random()}`;
+    (byTid[key] = byTid[key] || []).push(item);
+  }
+
+  let skippedNoHosp = 0, skippedNoDate = 0, processed = 0;
+  for (const tid of Object.keys(byTid)) {
+    const group = byTid[tid];
+    const groupTotal = group.reduce((s,x)=>s+x.amt,0);
+    const revAmt = reversalAmt[tid] || 0;
+    if (revAmt >= groupTotal && revAmt > 0) continue;
+    const netTotal = groupTotal - revAmt;
+    const meta = group[0].r;
+    const hospName = forceHospitalName || meta[cHospital];
+    if (!hospName) { skippedNoHosp++; continue; }
+    const h = ensureHosp(hospName);
+    const wallet = meta[cWallet];
+    const mobile = cMobile >= 0 ? String(meta[cMobile] || '').trim() : '';
+    const iso = toISODate(meta[cDate], "mdy");
+    if (!iso) { skippedNoDate++; if (skippedNoDate <= 3) console.warn('[aggregateFromSheets] Bad date:', meta[cDate], '-> parsed as null. Row wallet:', wallet); continue; }
+    processed++;
+    const st = group[0].st;
+    const trim = normTrim(meta[cTrim]) || 'Post';
+
+    if (!h.daily[iso]) h.daily[iso] = emptyRow();
+    const row = h.daily[iso];
+
+    if (st === 'IPD') {
+      // Track by phone number for unique IPDs
+      const key = mobile || wallet;
+      if (key) {
+        const prev = h.ipdByPhone[key];
+        if (!prev) h.ipdByPhone[key] = { date: iso, total: netTotal };
+        else { prev.total += netTotal; if (iso > prev.date) prev.date = iso; }
+        h.M.ipdUnique.add(key);
+      }
+      h.M.ipdSpend += netTotal;
+      continue;
+    }
+
+    if (!['LAB','OPD','PHARM'].includes(st)) continue;
+
+    const off = TRIM_OFFSET[trim];
+    row[CAT_BASE_COUNT[st] + off] += 1;
+    row[CAT_BASE_AMT[st] + off]   += Math.round(netTotal);
+
+    if (wallet) {
+      h.walletsAny.add(wallet);
+      h.walletsByCat[st].add(wallet);
+      if (trim === 'Post') h.walletsByCat.Post.add(wallet);
+      // New metrics
+      h.M.transactingCards.add(wallet);
+      h.M.catWallets[st].add(wallet);
+      h.M.trimWallets[trim].add(wallet);
+    }
+    h.M.txnCount += 1;
+    h.M.catSpend[st] += netTotal;
+    h.M.trimSpend[trim] += netTotal;
+    h.M.trimTxns[trim] += 1;
+    h.M.catTrimSpend[st][trim] += netTotal;
+    h.M.catTrimTxns[st][trim] += 1;
+    h.stageSpend[trim] += netTotal;
+    const cs = h.catStage[st][trim];
+    cs.total += netTotal;
+    if (wallet) cs.w.add(wallet);
+  }
+
+  // Roll IPD into daily rows
+  for (const slug of Object.keys(perHosp)) {
+    const h = perHosp[slug];
+    for (const w of Object.keys(h.ipdByPhone)) {
+      const rec = h.ipdByPhone[w];
+      if (!h.daily[rec.date]) h.daily[rec.date] = emptyRow();
+      h.daily[rec.date][27] += 1;
+      h.daily[rec.date][28] += Math.round(rec.total);
+    }
+  }
+
+  // ---- Onboarding sheet ----
+  if (onbRows && onbRows.length > 1) {
+    const oh = onbRows[0];
+    const gi2 = makeIdx(oh);
+    const cActive = gi2('Maternity_Active_Date','maternity active date','maternity_active_date');
+    const cDispHosp = gi2('Display_Name','display_name','Wallet_Hospital_Name','wallet_hospital_name');
+    const cCurWeek  = gi2('Current_Week','current_week');
+    const cEDDDate  = gi2('EDD_Date','edd_date','edd');
+    const cWalletO  = gi2('Wallet_Serial','wallet_serial');
+    for (let i = 1; i < onbRows.length; i++) {
+      const r = onbRows[i]; if (!r) continue;
+      const hospName = forceHospitalName || (cDispHosp >= 0 ? r[cDispHosp] : null);
+      if (!hospName) continue;
+      const h = ensureHosp(hospName);
+      const iso = toISODate(cActive >= 0 ? r[cActive] : null, "mdy");
+      let trim = null;
+      const wk = Number(r[cCurWeek]);
+      if (!isNaN(wk) && wk > 0) {
+        if (wk <= 13) trim = 'T1';
+        else if (wk <= 27) trim = 'T2';
+        else trim = 'T3';
+      }
+      if (iso && trim) {
+        if (!h.daily[iso]) h.daily[iso] = emptyRow();
+        h.daily[iso][TRIM_OFFSET[trim]] += 1;
+        h.M.onbCohortSize[trim] += 1;
+        h.M.onboardings += 1;
+      }
+      const w = cWalletO >= 0 ? r[cWalletO] : null;
+      if (w && trim) h.M.onbTrimByWallet[w] = trim;
+      const eddISO = toISODate(cEDDDate >= 0 ? r[cEDDDate] : null, "mdy");
+      if (eddISO && eddISO < todayISO && w) h.eddPassed.add(w);
+    }
+  }
+
+  // ---- Packages sheet ----
+  if (pkgRows && pkgRows.length > 1) {
+    const ph = pkgRows[0];
+    const gi3 = makeIdx(ph);
+    const cPHosp  = gi3('hospital_name','TRANSACTION HOSPITAL NAME','transaction hospital name','WALLET HOSPITAL NAME');
+    const cPAmt   = gi3('AMOUNT','amount');
+    const cPDate  = gi3('DATE','date');
+    const cPWallet = gi3('wallet_serial','WALLET SERIAL');
+    for (let i = 1; i < pkgRows.length; i++) {
+      const r = pkgRows[i]; if (!r) continue;
+      const hospName = forceHospitalName || (cPHosp >= 0 ? r[cPHosp] : null);
+      const amt = Number(cPAmt >= 0 ? r[cPAmt] : 0) || 0;
+      const iso = toISODate(cPDate >= 0 ? r[cPDate] : null, "mdy");
+      const wallet = cPWallet >= 0 ? r[cPWallet] : null;
+      if (!hospName || !iso) continue;
+      const h = ensureHosp(hospName);
+      if (!h.daily[iso]) h.daily[iso] = emptyRow();
+      if (amt > 0) {
+        h.daily[iso][29] += 1;
+        h.daily[iso][30] += Math.round(amt);
+        h.M.packagesSold += 1;
+        h.M.catSpend.PKG += amt;
+        if (wallet) h.M.catWallets.PKG.add(wallet);
+      } else if (amt < 0) {
+        h.daily[iso][30] += Math.round(amt);
+        h.M.catSpend.PKG += amt;
+      }
+    }
+  }
+
+  // Compute onboarding cohort spend (post-hoc: for each transacting wallet, find onboarding trim and add its total spend to that cohort)
+  for (const slug of Object.keys(perHosp)) {
+    const h = perHosp[slug];
+    // Wallet -> total spend across non-IPD categories
+    const walletTotals = {};
+    for (const cat of ['OPD','LAB','PHARM']) {
+      for (const trim of ['T1','T2','T3','Post']) {
+        // catStage entries contain totals but not per-wallet; we can iterate txns via daily is complex.
+      }
+    }
+    // Simpler: recompute per-wallet from catStage.w sets by adding wallet's OWN txns.
+    // Better: iterate byTid again lightly — but we don't have wallet totals stored. Rebuild:
+  }
+
+  // Second pass to compute wallet totals for cohort spend
+  for (const tid of Object.keys(byTid)) {
+    const group = byTid[tid];
+    const groupTotal = group.reduce((s,x)=>s+x.amt,0);
+    const revAmt = reversalAmt[tid] || 0;
+    if (revAmt >= groupTotal && revAmt > 0) continue;
+    const netTotal = groupTotal - revAmt;
+    const meta = group[0].r;
+    const hospName = forceHospitalName || meta[cHospital];
+    if (!hospName) continue;
+    const h = perHosp[slugify(hospName)];
+    if (!h) continue;
+    const wallet = meta[cWallet];
+    const st = group[0].st;
+    if (!['LAB','OPD','PHARM'].includes(st)) continue;
+    const onbT = wallet ? h.M.onbTrimByWallet[wallet] : null;
+    if (onbT && ['T1','T2','T3'].includes(onbT)) {
+      h.M.onbCohortSpend[onbT] += netTotal;
+      if (wallet) h.M.onbCohortWallets[onbT].add(wallet);
+    }
+  }
+
+  // ---- Build final globals ----
+  const newDaily = {}, newAvg = {}, newUnique = {}, newStage = {}, newEDD = {}, newHospNames = {}, newMetrics = {};
+  for (const slug of Object.keys(perHosp)) {
+    const h = perHosp[slug];
+    const sortedKeys = Object.keys(h.daily).sort();
+    const sortedDaily = {};
+    for (const k of sortedKeys) sortedDaily[k] = h.daily[k];
+    newDaily[slug] = sortedDaily;
+    newHospNames[slug] = h.name;
+    newUnique[slug] = {
+      overall: h.walletsAny.size, OPD: h.walletsByCat.OPD.size,
+      LAB: h.walletsByCat.LAB.size, PHARM: h.walletsByCat.PHARM.size, Post: h.walletsByCat.Post.size
+    };
+    newStage[slug] = {
+      T1: Math.round(h.stageSpend.T1), T2: Math.round(h.stageSpend.T2),
+      T3: Math.round(h.stageSpend.T3), Post: Math.round(h.stageSpend.Post)
+    };
+    newAvg[slug] = { OPD:{}, LAB:{}, PHARM:{} };
+    for (const cat of ['OPD','LAB','PHARM']) {
+      for (const t of ['T1','T2','T3','Post']) {
+        const cs = h.catStage[cat][t];
+        newAvg[slug][cat][t] = { total: Math.round(cs.total), wallets: cs.w.size, avg: cs.w.size ? Math.round(cs.total/cs.w.size) : 0 };
+      }
+    }
+    newEDD[slug] = h.eddPassed.size;
+
+    // Metrics (page 2)
+    const M = h.M;
+    newMetrics[slug] = {
+      onboardings: M.onboardings,
+      transactingCards: M.transactingCards.size,
+      txnCount: M.txnCount,
+      ipdSpend: Math.round(M.ipdSpend),
+      ipdUnique: M.ipdUnique.size,
+      eddPassed: h.eddPassed.size,
+      packagesSold: M.packagesSold,
+      catSpend: {
+        OPD: Math.round(M.catSpend.OPD),
+        LAB: Math.round(M.catSpend.LAB),
+        PHARM: Math.round(M.catSpend.PHARM),
+        PKG: Math.round(M.catSpend.PKG)
+      },
+      catWallets: M.catWallets,  // Sets kept for .size
+      trimSpend: { T1: Math.round(M.trimSpend.T1), T2: Math.round(M.trimSpend.T2), T3: Math.round(M.trimSpend.T3), Post: Math.round(M.trimSpend.Post) },
+      trimWallets: M.trimWallets,
+      trimTxns: M.trimTxns,
+      catTrimSpend: M.catTrimSpend,
+      catTrimTxns: M.catTrimTxns,
+      onbCohortSize: M.onbCohortSize,
+      onbCohortSpend: { T1: Math.round(M.onbCohortSpend.T1), T2: Math.round(M.onbCohortSpend.T2), T3: Math.round(M.onbCohortSpend.T3) },
+      onbCohortWallets: M.onbCohortWallets
+    };
+  }
+
+  console.log('[aggregateFromSheets] Processed:', processed, 'Skipped (no hospital):', skippedNoHosp, 'Skipped (bad date):', skippedNoDate);
+  console.log('[aggregateFromSheets] Hospitals output:', Object.keys(newDaily), 'day counts:', Object.fromEntries(Object.keys(newDaily).map(k => [k, Object.keys(newDaily[k]).length])));
+  return { newDaily, newAvg, newUnique, newStage, newEDD, newHospNames, newMetrics };
+}
+
+function applyAggregatedData(agg) {
+  HOSPITAL_DAILY = agg.newDaily;
+  const slugs = Object.keys(HOSPITAL_DAILY);
+  KIMS_DAILY  = HOSPITAL_DAILY[slugs[0]] || {};
+  OLIVE_DAILY = HOSPITAL_DAILY[slugs[1]] || {};
+  AVG_SPEND_DATA = agg.newAvg;
+  UNIQUE_WALLETS = agg.newUnique;
+  SPEND_BY_STAGE = agg.newStage;
+  EDD_PASSED = agg.newEDD;
+  HOSP_NAMES = agg.newHospNames;
+  HOSP_METRICS = agg.newMetrics;
+
+  const sel = document.getElementById('hospital');
+  const withData = slugs.filter(k => Object.keys(HOSPITAL_DAILY[k]).length > 0);
+  sel.innerHTML = withData.map(s => `<option value="${s}">${HOSP_NAMES[s] || s}</option>`).join('');
+  if (!withData.includes(state.hospital)) state.hospital = withData[0];
+  sel.value = state.hospital;
+
+  const badge = document.querySelector('.badge');
+  if (badge) badge.textContent = `Live Data · ${withData.length} Hospital${withData.length===1?'':'s'}`;
+
+  window.getDayData = function(hospital, date) {
+    const src = HOSPITAL_DAILY[hospital];
+    if (!src) return emptyDay();
+    const key = dateToISO(date);
+    const r = src[key];
+    return r ? expandRow(r) : emptyDay();
+  };
+  window.getDateRange = function(hospital) {
+    const src = HOSPITAL_DAILY[hospital] || {};
+    const keys = Object.keys(src).sort();
+    if (keys.length === 0) { const now = new Date(); return { earliest: now, latest: now }; }
+    return { earliest: isoToDate(keys[0]), latest: isoToDate(keys[keys.length-1]) };
+  };
+
+  const {latest} = getDateRange(state.hospital);
+  state.currentDay = latest;
+  applyHospitalBounds();
+  renderDaily();
+  renderCompare();
+}
+
+/* ============== MULTI-SHEET WIRING ============== */
+
+// Configuration list: [{name, url}]. Persisted in URL hash.
+let HOSPITAL_CONFIG = [];
+
+function encodeConfigToHash(list) {
+  if (!list.length) return '';
+  // Format: h=Name1|url1||Name2|url2
+  const parts = list.map(x => encodeURIComponent(x.name) + '|' + encodeURIComponent(x.url));
+  return '#h=' + parts.join('||');
+}
+function decodeHashToConfig() {
+  const h = location.hash || '';
+  if (!h.startsWith('#h=')) return [];
+  const raw = h.slice(3);
+  return raw.split('||').filter(Boolean).map(seg => {
+    const [n, u] = seg.split('|');
+    return { name: decodeURIComponent(n || ''), url: decodeURIComponent(u || '') };
+  }).filter(x => x.name && x.url);
+}
+function saveConfigToHash() {
+  const newHash = encodeConfigToHash(HOSPITAL_CONFIG);
+  // Use replaceState to avoid polluting history
+  history.replaceState(null, '', location.pathname + location.search + newHash);
+}
+
+// Aggregation buckets that can be merged across hospitals.
+function mergeAgg(target, src) {
+  // src has the shape returned by aggregateFromSheets. Its slug keys are per-hospital.
+  for (const slug of Object.keys(src.newDaily)) {
+    target.newDaily[slug] = src.newDaily[slug];
+    target.newAvg[slug] = src.newAvg[slug];
+    target.newUnique[slug] = src.newUnique[slug];
+    target.newStage[slug] = src.newStage[slug];
+    target.newEDD[slug] = src.newEDD[slug];
+    target.newHospNames[slug] = src.newHospNames[slug];
+    target.newMetrics[slug] = src.newMetrics[slug];
+  }
+}
+function emptyMergedAgg() {
+  return { newDaily:{}, newAvg:{}, newUnique:{}, newStage:{}, newEDD:{}, newHospNames:{}, newMetrics:{} };
+}
+
+async function fetchOneHospital(cfg) {
+  const id = extractSheetId(cfg.url);
+  if (!id) throw new Error('Bad URL: ' + cfg.url);
+  // Try common name variants for the Transaction Data tab
+  const txCandidates = ['Transaction Data', 'Transactions', 'TransactionData', 'Sheet1'];
+  let tx = null, txTab = null;
+  for (const tab of txCandidates) {
+    try {
+      tx = await fetchTab(id, tab);
+      txTab = tab;
+      break;
+    } catch (e) { /* try next */ }
+  }
+  if (!tx) throw new Error(`Could not find a transactions tab. Tried: ${txCandidates.join(', ')}. Rename your tab to "Transaction Data".`);
+  console.log(`[${cfg.name}] Loaded transactions from tab: "${txTab}"`);
+  const onbCandidates = ['Onboarding Data', 'Onboardings', 'Onboarding'];
+  const pkgCandidates = ['Packages', 'Package Data', 'Package'];
+  let onb = null;
+  for (const tab of onbCandidates) {
+    try { onb = await fetchTab(id, tab); break; } catch (e) { /* try next */ }
+  }
+  if (!onb) console.warn(`[${cfg.name}] No onboarding tab found (tried ${onbCandidates.join(', ')})`);
+  let pkg = null;
+  for (const tab of pkgCandidates) {
+    try { pkg = await fetchTab(id, tab); break; } catch (e) { /* try next */ }
+  }
+  if (!pkg) console.log(`[${cfg.name}] No packages tab found (optional)`);
+  // Force the hospital label (one sheet = one hospital)
+  return aggregateFromSheets(tx, onb, pkg, cfg.name);
+}
+
+async function reloadAll() {
+  const status = document.getElementById('upload-status');
+  if (!HOSPITAL_CONFIG.length) {
+    status.className = 'upload-status show';
+    status.textContent = 'No hospitals configured yet — click "Manage hospitals" to add one.';
+    return;
+  }
+  status.className = 'upload-status show';
+  status.textContent = `Loading ${HOSPITAL_CONFIG.length} hospital sheet(s)…`;
+
+  const merged = emptyMergedAgg();
+  const rowResults = new Array(HOSPITAL_CONFIG.length).fill(null);
+
+  await Promise.all(HOSPITAL_CONFIG.map(async (cfg, i) => {
+    try {
+      const agg = await fetchOneHospital(cfg);
+      mergeAgg(merged, agg);
+      rowResults[i] = { ok: true, name: cfg.name };
+    } catch (err) {
+      console.error(cfg.name, err);
+      rowResults[i] = { ok: false, name: cfg.name, msg: err.message };
+    }
+  }));
+
+  const okCount = rowResults.filter(r => r && r.ok).length;
+  const errCount = rowResults.filter(r => r && !r.ok).length;
+
+  if (okCount === 0) {
+    status.className = 'upload-status show err';
+    status.innerHTML = `✗ Failed to load any hospitals. ${rowResults.filter(r=>!r.ok).map(r=>`<strong>${r.name}</strong>: ${r.msg}`).join(' · ')}`;
+    return;
+  }
+
+  applyAggregatedData(merged);
+
+  if (errCount) {
+    status.className = 'upload-status show err';
+    status.innerHTML = `⚠ Loaded ${okCount} · Failed ${errCount}: ${rowResults.filter(r=>!r.ok).map(r=>`<strong>${r.name}</strong> (${r.msg})`).join(', ')}`;
+  } else {
+    status.className = 'upload-status show ok';
+    status.innerHTML = `✓ Loaded ${okCount} hospital${okCount===1?'':'s'}: ${rowResults.map(r=>r.name).join(', ')}`;
+  }
+  renderManagePanel();
+}
+
+/* ---- Manage panel UI ---- */
+
+function renderManagePanel() {
+  const tbody = document.getElementById('manage-body');
+  if (!tbody) return;
+  if (HOSPITAL_CONFIG.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" style="color:var(--ink-soft); font-style:italic; text-align:center; padding:20px;">No hospitals added yet. Add one below.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = HOSPITAL_CONFIG.map((cfg, i) => `
+    <tr data-i="${i}">
+      <td><input type="text" class="edit-name" value="${escapeHtml(cfg.name)}"></td>
+      <td><input type="text" class="edit-url" value="${escapeHtml(cfg.url)}"></td>
+      <td><button class="rm-btn" data-rm="${i}">Remove</button></td>
+    </tr>
+  `).join('');
+  // Wire remove
+  tbody.querySelectorAll('.rm-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.rm);
+      HOSPITAL_CONFIG.splice(i, 1);
+      saveConfigToHash();
+      renderManagePanel();
+    });
+  });
+  // Wire edit-on-blur
+  tbody.querySelectorAll('.edit-name, .edit-url').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const tr = inp.closest('tr');
+      const i = Number(tr.dataset.i);
+      const nameV = tr.querySelector('.edit-name').value.trim();
+      const urlV  = tr.querySelector('.edit-url').value.trim();
+      if (nameV && urlV) {
+        HOSPITAL_CONFIG[i] = { name: nameV, url: urlV };
+        saveConfigToHash();
+      }
+    });
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---- Wire UI ---- */
+
+document.getElementById('manage-btn').addEventListener('click', () => {
+  const panel = document.getElementById('manage-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  if (panel.style.display === 'block') renderManagePanel();
+});
+document.getElementById('manage-close').addEventListener('click', () => {
+  document.getElementById('manage-panel').style.display = 'none';
+});
+document.getElementById('add-btn').addEventListener('click', () => {
+  const name = document.getElementById('add-name').value.trim();
+  const url = document.getElementById('add-url').value.trim();
+  if (!name || !url) {
+    const s = document.getElementById('upload-status');
+    s.className = 'upload-status show err';
+    s.textContent = 'Both hospital name and URL are required.';
+    return;
+  }
+  HOSPITAL_CONFIG.push({ name, url });
+  saveConfigToHash();
+  document.getElementById('add-name').value = '';
+  document.getElementById('add-url').value = '';
+  renderManagePanel();
+});
+document.getElementById('reload-all-btn').addEventListener('click', reloadAll);
+
+
+// Boot: read config from URL hash, then load everything
+(function boot() {
+  HOSPITAL_CONFIG = decodeHashToConfig();
+  if (HOSPITAL_CONFIG.length) {
+    reloadAll();
+  } else {
+    // Show the panel so the user knows to add something
+    const status = document.getElementById('upload-status');
+    status.className = 'upload-status show';
+    status.innerHTML = 'No hospitals configured. Click <strong>Manage hospitals</strong> above to add your first Google Sheet.';
+  }
+})();
+
+
+
+
+applyHospitalBounds();
+
+renderDaily();
+</script>
+</body>
+</html>
